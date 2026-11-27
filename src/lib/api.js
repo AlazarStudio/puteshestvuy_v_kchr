@@ -1,7 +1,10 @@
 import axios from 'axios';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
-const BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:4000/api')?.replace('/api', '') || 'http://localhost:4000';
+// Срезаем только хвостовой /api. Простой replace('/api', '') ломается, когда сам хост
+// начинается с "api." (например https://api.откройкчр.рф/api): вырезался хост, а не путь,
+// и картинки запрашивались с домена сайта вместо API.
+const BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:4000/api').replace(/\/api\/?$/, '') || 'http://localhost:4000';
 
 // Хелпер для получения полного URL изображения
 export const getImageUrl = (path) => {

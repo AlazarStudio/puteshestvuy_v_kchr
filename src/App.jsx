@@ -4,6 +4,9 @@ import LayoutWrapper from '@/components/layout/LayoutWrapper'
 import Main_page from '@/sections/Main_page'
 import Seo from '@/components/Seo/Seo'
 import NotFound from '@/app/not-found'
+import MaintenanceScreen from '@/components/MaintenanceScreen/MaintenanceScreen'
+import { useAuth } from '@/contexts/AuthContext'
+import { MAINTENANCE_MODE, hasAuthSession } from '@/lib/maintenance'
 
 // Публичные страницы: всё, кроме главной, догружается отдельным чанком.
 // Главная и layout (шапка/подвал) остаются в основном бандле — это первый экран (LCP).
@@ -57,6 +60,42 @@ const AdminGalleryPage = lazy(() => import('@/app/admin/gallery/page'))
 const pageFallback = <div style={{ minHeight: '60vh' }} />
 
 function PublicLayout() {
+  const { pathname } = useLocation()
+  const { user, loading } = useAuth()
+
+  // Техработы: публичная часть закрыта плашкой, открыт только вход —
+  // иначе администратор не сможет авторизоваться и вернуться в админку
+  const locked = MAINTENANCE_MODE && !user
+
+  // Пока проверяется сохранённый токен, не показываем ни плашку, ни сайт:
+  // иначе тот, кто уже вошёл, сначала увидит «работы»
+  if (locked && loading && hasAuthSession()) {
+    return <div style={{ minHeight: '100vh' }} />
+  }
+
+  if (locked && pathname !== '/login') {
+    return <MaintenanceScreen />
+  }
+
+  // На время техработ вход живёт без шапки и подвала — это точка входа в админку
+  if (locked) {
+    return (
+      <div
+        style={{
+          minHeight: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          background: '#f1f3f8',
+        }}
+      >
+        <Suspense fallback={pageFallback}>
+          <Outlet />
+        </Suspense>
+      </div>
+    )
+  }
+
   return (
     <LayoutWrapper>
       <Suspense fallback={pageFallback}>

@@ -5,6 +5,12 @@
 		},
 		{
 			"path": "../../git back/puteshestvuy_v_kchr_back"
+		},
+		{
+			"path": "../puteshestvuy_v_kchr_back"
+		},
+		{
+			"path": "../puteshestvuy_v_kchr_db"
 		}
 	],
 	"settings": {}

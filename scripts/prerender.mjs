@@ -68,6 +68,17 @@ function parseEnvFile(path) {
 const env = { ...parseEnvFile(resolve(ROOT, '.env')), ...parseEnvFile(resolve(ROOT, '.env.production')) }
 const API_URL = (env.VITE_API_URL || 'http://localhost:4000/api').replace(/\/+$/, '')
 
+// Во время техработ (VITE_MAINTENANCE_MODE=true) каждая публичная страница
+// отдаёт заглушку — пререндерить её бессмысленно, только затрём нормальные
+// снапшоты. Выходим успешно: сборка dist завершена, пререндер пропущен.
+const maintenance = String(process.env.VITE_MAINTENANCE_MODE ?? env.VITE_MAINTENANCE_MODE ?? '')
+  .trim()
+  .toLowerCase()
+if (maintenance === 'true') {
+  console.log('[prerender] VITE_MAINTENANCE_MODE=true — режим техработ, пререндер пропущен')
+  process.exit(0)
+}
+
 // ---------------------------------------------------------------------------
 // 2. Список URL
 // ---------------------------------------------------------------------------
