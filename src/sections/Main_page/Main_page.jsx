@@ -77,6 +77,7 @@ const DEFAULT_HOME_CONTENT = {
   servicesButtonLink: '/services',
   servicesCardsLimit: 8,
   backgroundImage: '/mountainBG.png',
+  bottomBackgroundImage: null,
   banners: [],
 }
 
@@ -152,6 +153,9 @@ export default function Main_page() {
 
   // Блок афиши скрываем целиком, только когда событий нет ни в одной вкладке
   const showEvents = eventsResolved && (events.length > 0 || hasOtherTabEvents === true)
+
+  // Низ главной: своё фото из настроек, а если оно не задано — фон первого слайда
+  const bottomBackground = homeContent.bottomBackgroundImage || homeContent.backgroundImage
 
   return (
     <main className={styles.main}>
@@ -473,9 +477,9 @@ export default function Main_page() {
         <MoveLines />
 
         <div className={styles.imgBG}>
-          <AppImage src={homeContent.backgroundImage} alt="" variant="cover" />
+          <AppImage src={bottomBackground} alt="" variant="cover" />
           <CtaSection
-            backgroundImage={getImageUrl(homeContent.backgroundImage)}
+            backgroundImage={getImageUrl(bottomBackground)}
             title="Начните своё путешествие"
             text="Карачаево-Черкесия ждёт вас — горы, ущелья, водопады и гостеприимные люди. Узнайте больше о регионе, выберите интересные места и спланируйте свои маршруты."
             primaryButtonText="Начать знакомство"
