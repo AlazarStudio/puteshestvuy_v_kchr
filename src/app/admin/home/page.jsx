@@ -883,6 +883,60 @@ export default function AdminHomePage() {
       </div>
 
       <div className={styles.formContainer}>
+        {/* Background Image */}
+        <div style={{ 
+          background: '#fff', 
+          borderRadius: 12, 
+          padding: 24, 
+          marginBottom: 24,
+          border: '1px solid #e5e7eb',
+          boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
+            <div style={{ 
+              width: 40, 
+              height: 40, 
+              borderRadius: 8, 
+              background: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: 'white'
+            }}>
+              <Image size={20} />
+            </div>
+            <div>
+              <h2 className={styles.sectionTitle} style={{ marginBottom: 4 }}>Фоновое изображение</h2>
+              <p style={{ fontSize: '0.875rem', color: '#6b7280', margin: 0 }}>Фон первого слайда главной. Он же — фон блока «Начните своё путешествие» внизу страницы</p>
+            </div>
+          </div>
+          <div className={styles.formGroup}>
+            <label className={styles.formLabel}>Изображение</label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => handleFileSelect('backgroundImage', e)}
+              style={{ display: 'none' }}
+              id="backgroundImage"
+            />
+            {hasImage('backgroundImage') ? (
+              <div className={`${styles.previewItem} ${styles.previewItemMain}`} style={{ width: 280, aspectRatio: '16/9', position: 'relative', overflow: 'hidden', borderRadius: 8 }}>
+                <img src={getImageSrc('backgroundImage')} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                <span className={styles.previewItemBadge}>Фон</span>
+                <div style={{ position: 'absolute', top: 8, right: 8, display: 'flex', flexDirection: 'row', gap: 6 }}>
+                  <button type="button" onClick={() => document.getElementById('backgroundImage')?.click()} className={styles.removeImage} style={{ position: 'relative', top: 0, right: 0 }} aria-label="Изменить" title="Изменить"><Pencil size={14} /></button>
+                  <button type="button" onClick={() => clearImage('backgroundImage')} className={styles.removeImage} style={{ position: 'relative', top: 0, right: 0 }} aria-label="Удалить" title="Удалить"><X size={14} /></button>
+                </div>
+              </div>
+            ) : (
+              <div className={styles.imageUpload} onClick={() => document.getElementById('backgroundImage')?.click()} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') document.getElementById('backgroundImage')?.click(); }}>
+                <label style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'center' }}>
+                  <Upload size={20} /> Загрузить изображение
+                </label>
+              </div>
+            )}
+          </div>
+        </div>
         {/* Hero Slider Section */}
         <div style={{ 
           background: '#fff', 
@@ -2131,60 +2185,6 @@ export default function AdminHomePage() {
           </button>
         </section>
 
-        {/* Background Image */}
-        <div style={{ 
-          background: '#fff', 
-          borderRadius: 12, 
-          padding: 24, 
-          marginBottom: 24,
-          border: '1px solid #e5e7eb',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
-            <div style={{ 
-              width: 40, 
-              height: 40, 
-              borderRadius: 8, 
-              background: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'white'
-            }}>
-              <Image size={20} />
-            </div>
-            <div>
-              <h2 className={styles.sectionTitle} style={{ marginBottom: 4 }}>Фоновое изображение</h2>
-              <p style={{ fontSize: '0.875rem', color: '#6b7280', margin: 0 }}>Декоративное изображение в нижней части страницы</p>
-            </div>
-          </div>
-          <div className={styles.formGroup}>
-            <label className={styles.formLabel}>Изображение</label>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => handleFileSelect('backgroundImage', e)}
-              style={{ display: 'none' }}
-              id="backgroundImage"
-            />
-            {hasImage('backgroundImage') ? (
-              <div className={`${styles.previewItem} ${styles.previewItemMain}`} style={{ width: 280, aspectRatio: '16/9', position: 'relative', overflow: 'hidden', borderRadius: 8 }}>
-                <img src={getImageSrc('backgroundImage')} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-                <span className={styles.previewItemBadge}>Фон</span>
-                <div style={{ position: 'absolute', top: 8, right: 8, display: 'flex', flexDirection: 'row', gap: 6 }}>
-                  <button type="button" onClick={() => document.getElementById('backgroundImage')?.click()} className={styles.removeImage} style={{ position: 'relative', top: 0, right: 0 }} aria-label="Изменить" title="Изменить"><Pencil size={14} /></button>
-                  <button type="button" onClick={() => clearImage('backgroundImage')} className={styles.removeImage} style={{ position: 'relative', top: 0, right: 0 }} aria-label="Удалить" title="Удалить"><X size={14} /></button>
-                </div>
-              </div>
-            ) : (
-              <div className={styles.imageUpload} onClick={() => document.getElementById('backgroundImage')?.click()} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') document.getElementById('backgroundImage')?.click(); }}>
-                <label style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'center' }}>
-                  <Upload size={20} /> Загрузить изображение
-                </label>
-              </div>
-            )}
-          </div>
-        </div>
       </div>
 
       {showToast && <div className={styles.toast}>Сохранено</div>}
