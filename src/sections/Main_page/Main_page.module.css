@@ -50,6 +50,8 @@
   position: relative;
   display: flex;
   flex-direction: column;
+  /* То же: прозрачные места фото не должны показывать фон страницы */
+  background: #06101C;
 }
 
 .imgBG::before {
