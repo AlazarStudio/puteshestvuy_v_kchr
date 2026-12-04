@@ -7,6 +7,11 @@
   background-attachment: fixed;
 }
 
+.ctaSectionTransparent {
+  background-image: none;
+  background-attachment: scroll;
+}
+
 .ctaOverlay {
   position: absolute;
   top: 0;

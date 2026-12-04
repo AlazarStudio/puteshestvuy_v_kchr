@@ -8,10 +8,12 @@ export default function CtaSection({
   primaryButtonLink = '/routes',
   secondaryButtonText,
   secondaryButtonLink = '/services',
+  // Прозрачный вариант: фон и затемнение задаёт родитель (например, фото из настроек главной)
+  transparent = false,
 }) {
   return (
-    <section className={styles.ctaSection}>
-      <div className={styles.ctaOverlay} />
+    <section className={transparent ? `${styles.ctaSection} ${styles.ctaSectionTransparent}` : styles.ctaSection}>
+      {!transparent && <div className={styles.ctaOverlay} />}
       <div className={styles.ctaContent}>
         <h2 className={styles.ctaTitle}>{title}</h2>
         <p className={styles.ctaText}>{text}</p>
