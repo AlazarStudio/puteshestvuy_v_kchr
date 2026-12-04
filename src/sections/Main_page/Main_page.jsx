@@ -16,6 +16,7 @@ import SuggestEventModal from '@/components/SuggestEventModal/SuggestEventModal'
 import MoveLines from '@/components/MoveLines/MoveLines'
 import ParallaxImage from '@/components/ParallaxImage'
 import CtaSection from '@/components/CtaSection/CtaSection'
+import AppImage from '@/components/ui/AppImage'
 import { publicHomeAPI, publicEventsAPI, getImageUrl } from '@/lib/api'
 import DynamicIcon from '@/components/ui/DynamicIcon'
 import Seo from '@/components/Seo/Seo'
@@ -471,12 +472,10 @@ export default function Main_page() {
 
         <MoveLines />
 
-        <div
-          className={styles.imgBG}
-          style={{ backgroundImage: `url(${getImageUrl(homeContent.backgroundImage)})` }}
-        >
+        <div className={styles.imgBG}>
+          <AppImage src={homeContent.backgroundImage} alt="" variant="cover" />
           <CtaSection
-            transparent
+            backgroundImage={getImageUrl(homeContent.backgroundImage)}
             title="Начните своё путешествие"
             text="Карачаево-Черкесия ждёт вас — горы, ущелья, водопады и гостеприимные люди. Узнайте больше о регионе, выберите интересные места и спланируйте свои маршруты."
             primaryButtonText="Начать знакомство"
