@@ -23,9 +23,10 @@
   position: absolute;
   inset: 0;
   z-index: -1;
+  /* Светлее прежнего: фон теперь — фото из настроек главной, его должно быть видно */
   background:
-    radial-gradient(120% 80% at 50% 0%, rgba(21, 106, 96, 0.45) 0%, rgba(6, 33, 30, 0.86) 55%, #06211e 100%),
-    linear-gradient(180deg, rgba(21, 106, 96, 0.7) 0%, rgba(6, 33, 30, 0.92) 100%);
+    radial-gradient(120% 80% at 50% 0%, rgba(21, 106, 96, 0.25) 0%, rgba(6, 33, 30, 0.55) 55%, rgba(6, 33, 30, 0.8) 100%),
+    linear-gradient(180deg, rgba(21, 106, 96, 0.35) 0%, rgba(6, 33, 30, 0.7) 100%);
 }
 
 .content {

@@ -306,6 +306,8 @@ export const homeAPI = {
 // Home API (public — для главной страницы)
 export const publicHomeAPI = {
   get: () => api.get('/home'),
+  // Открыт и в режиме техработ: плашка рисуется до входа
+  getBackground: () => api.get('/home/background'),
 };
 
 // Footer API (admin)
