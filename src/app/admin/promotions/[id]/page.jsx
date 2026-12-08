@@ -13,6 +13,7 @@ import styles from '../../admin.module.css';
 const TOAST_DURATION_MS = 3000;
 const AGE_LIMIT_OPTIONS = ['0+', '6+', '12+', '16+', '18+'];
 const DEFAULT_GALLERY_STUB = 'После открытия сезона здесь появятся фотографии с мероприятия.';
+const DEFAULT_PRICE = 'Вход свободный';
 
 // admin.module.css не содержит класса .error (формы событий/новостей ссылаются на него впустую),
 // поэтому текст ошибки показываем плашкой с инлайновыми стилями
@@ -24,6 +25,20 @@ const ERROR_BOX_STYLE = {
   background: '#fef2f2',
   color: '#b91c1c',
   fontSize: '0.9rem',
+};
+
+// Кнопки «Заменить»/«Удалить» у превью: не absolute, иначе перекрывают друг друга
+const IMAGE_ACTIONS_STYLE = {
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: 8,
+  marginTop: 10,
+};
+
+const IMAGE_ACTION_BTN_STYLE = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 6,
 };
 
 /** ISO из API → строка для <input type="datetime-local"> в местном времени */
@@ -67,7 +82,7 @@ const initialFormData = () => ({
   startAt: '',
   endAt: '',
   ageLimit: '',
-  price: '',
+  price: DEFAULT_PRICE,
   shortDescription: '',
   location: '',
   latitude: null,
@@ -126,6 +141,27 @@ function formSnapshotsEqual(a, b) {
   return JSON.stringify(getFormSnapshot(a)) === JSON.stringify(getFormSnapshot(b));
 }
 
+/** Оффер из API не несёт mode: режим восстанавливается по serviceId */
+function normalizeOfferMode(offer) {
+  return { ...offer, mode: offer.mode ?? (offer.serviceId ? 'catalog' : 'manual') };
+}
+
+/** Клиентская проверка предложений: пустая карточка партнёра не должна попасть на сайт */
+function getOffersError(offers) {
+  const list = (offers || []).map(normalizeOfferMode);
+  for (let index = 0; index < list.length; index += 1) {
+    const offer = list[index];
+    const label = `Предложение №${index + 1}`;
+    if (offer.mode === 'catalog') {
+      if (!String(offer.serviceId || '').trim()) return `${label}: выберите услугу из каталога`;
+    } else {
+      if (!String(offer.partnerName || '').trim()) return `${label}: укажите название партнёра`;
+      if (!String(offer.value || '').trim()) return `${label}: укажите скидку или акцию`;
+    }
+  }
+  return '';
+}
+
 export default function AdminPromotionEditPage() {
   const navigate = useNavigate();
   const params = useParams();
@@ -138,6 +174,8 @@ export default function AdminPromotionEditPage() {
   const [isLoading, setIsLoading] = useState(!isNew);
   const [isSaving, setIsSaving] = useState(false);
   const [uploading, setUploading] = useState('');
+  // Счётчик активных загрузок: пока он > 0, сохранение недоступно, иначе файлы потеряются
+  const [uploadingCount, setUploadingCount] = useState(0);
   const [error, setError] = useState('');
   const [showToast, setShowToast] = useState(false);
   const [leaveModalOpen, setLeaveModalOpen] = useState(false);
@@ -154,6 +192,18 @@ export default function AdminPromotionEditPage() {
     if (!savedFormDataRef.current) return false;
     return !formSnapshotsEqual(formData, savedFormDataRef.current);
   }, [isNew, formData]);
+
+  const isUploading = uploadingCount > 0;
+
+  const beginUpload = useCallback((target) => {
+    setUploading(target);
+    setUploadingCount((count) => count + 1);
+  }, []);
+
+  const endUpload = useCallback(() => {
+    setUploading('');
+    setUploadingCount((count) => Math.max(0, count - 1));
+  }, []);
 
   const set = useCallback((patch) => {
     setFormData((prev) => ({ ...prev, ...patch }));
@@ -179,7 +229,8 @@ export default function AdminPromotionEditPage() {
         programTitle: data.programTitle ?? '',
         programItems: Array.isArray(data.programItems) ? data.programItems : [],
         images: Array.isArray(data.images) ? data.images : [],
-        galleryStub: data.galleryStub ?? '',
+        // Пустое поле в БД → дефолтная заглушка, иначе публичная страница рендерит пустой блок
+        galleryStub: data.galleryStub || DEFAULT_GALLERY_STUB,
         image: data.image ?? '',
         cardImage: data.cardImage ?? '',
         isActive: Boolean(data.isActive),
@@ -220,6 +271,10 @@ export default function AdminPromotionEditPage() {
 
   const handleSubmit = useCallback(async (event) => {
     event.preventDefault();
+    if (isUploading) {
+      setError('Дождитесь окончания загрузки изображений и сохраните ещё раз');
+      return;
+    }
     if (!formData.title.trim()) {
       setError('Название акции обязательно');
       return;
@@ -230,6 +285,11 @@ export default function AdminPromotionEditPage() {
     }
     if (formData.endAt && new Date(formData.endAt) < new Date(formData.startAt)) {
       setError('Окончание акции не может быть раньше начала');
+      return;
+    }
+    const offersError = getOffersError(formData.offers);
+    if (offersError) {
+      setError(offersError);
       return;
     }
 
@@ -280,7 +340,7 @@ export default function AdminPromotionEditPage() {
     } finally {
       setIsSaving(false);
     }
-  }, [formData, isNew, navigate, params.id]);
+  }, [formData, isNew, navigate, params.id, isUploading]);
 
   const navigateToList = useCallback(() => navigate('/admin/promotions'), [navigate]);
 
@@ -300,16 +360,18 @@ export default function AdminPromotionEditPage() {
 
   useEffect(() => {
     if (!setHeaderRight) return;
-    const submitLabel = isSaving
-      ? 'Сохранение...'
-      : isNew
-        ? 'Создать акцию'
-        : isDirty
-          ? 'Сохранить изменения'
-          : 'Сохранено';
+    const submitLabel = isUploading
+      ? 'Загрузка...'
+      : isSaving
+        ? 'Сохранение...'
+        : isNew
+          ? 'Создать акцию'
+          : isDirty
+            ? 'Сохранить изменения'
+            : 'Сохранено';
     const submitClassName = [
       styles.headerSubmitBtn,
-      !isNew && !isDirty && !isSaving && styles.headerSubmitBtnSaved,
+      !isNew && !isDirty && !isSaving && !isUploading && styles.headerSubmitBtnSaved,
     ].filter(Boolean).join(' ');
     setHeaderRight(
       <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
@@ -332,13 +394,30 @@ export default function AdminPromotionEditPage() {
         <button type="button" onClick={handleCancelClick} className={styles.headerCancelBtn}>
           Назад
         </button>
-        <button type="submit" form="promotion-form" className={submitClassName} disabled={isSaving}>
+        <button
+          type="submit"
+          form="promotion-form"
+          className={submitClassName}
+          disabled={isSaving || isUploading}
+          title={isUploading ? 'Дождитесь окончания загрузки изображений' : undefined}
+        >
           {submitLabel}
         </button>
       </div>
     );
     return () => setHeaderRight(null);
-  }, [setHeaderRight, formData.isActive, isSaving, isNew, isDirty, handleCancelClick, set]);
+  }, [setHeaderRight, formData.isActive, isSaving, isUploading, isNew, isDirty, handleCancelClick, set]);
+
+  // F5 и закрытие вкладки теряют несохранённые правки — предупреждаем, как в форме события
+  useEffect(() => {
+    if (!isDirty) return undefined;
+    const onBeforeUnload = (event) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [isDirty]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -362,7 +441,7 @@ export default function AdminPromotionEditPage() {
   const uploadCropped = async (blob) => {
     if (!crop) return;
     const target = crop.target;
-    setUploading(target);
+    beginUpload(target);
     setError('');
     try {
       const fd = new FormData();
@@ -374,7 +453,7 @@ export default function AdminPromotionEditPage() {
       console.error('Ошибка загрузки изображения:', err);
       setError(err.response?.data?.message || 'Не удалось загрузить изображение');
     } finally {
-      setUploading('');
+      endUpload();
       setCrop(null);
     }
   };
@@ -384,24 +463,35 @@ export default function AdminPromotionEditPage() {
     const files = Array.from(e.target.files || []);
     e.target.value = '';
     if (files.length === 0) return;
-    setUploading('gallery');
+    beginUpload('gallery');
     setError('');
+    const urls = [];
+    const failed = [];
     try {
-      const urls = [];
       for (const file of files) {
-        const fd = new FormData();
-        fd.append('file', file);
-        const { data } = await mediaAPI.upload(fd);
-        if (data?.url) urls.push(data.url);
+        // Сбой одного файла не должен терять уже загруженные: ошибки копим отдельно
+        try {
+          const fd = new FormData();
+          fd.append('file', file);
+          const { data } = await mediaAPI.upload(fd);
+          if (data?.url) {
+            urls.push(data.url);
+          } else {
+            failed.push(file.name);
+          }
+        } catch (err) {
+          console.error('Ошибка загрузки фотографии:', file.name, err);
+          failed.push(file.name);
+        }
       }
       if (urls.length) {
         setFormData((prev) => ({ ...prev, images: [...prev.images, ...urls] }));
       }
-    } catch (err) {
-      console.error('Ошибка загрузки фотографий:', err);
-      setError(err.response?.data?.message || 'Не удалось загрузить фотографии');
+      if (failed.length) {
+        setError(`Не удалось загрузить фотографии: ${failed.join(', ')}`);
+      }
     } finally {
-      setUploading('');
+      endUpload();
     }
   };
 
@@ -632,14 +722,16 @@ export default function AdminPromotionEditPage() {
             id="promotionImageUpload"
           />
           {formData.image ? (
-            <div className={styles.previewItem} style={{ maxWidth: 500, aspectRatio: '16/9', position: 'relative', overflow: 'hidden', borderRadius: 8 }}>
-              <img src={getImageUrl(formData.image)} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-              <div style={{ position: 'absolute', top: 8, right: 8, display: 'flex', gap: 6 }}>
-                <button type="button" onClick={() => imageUploadRef.current?.click()} className={styles.removeImage} title="Заменить" aria-label="Заменить обложку">
-                  <Pencil size={14} />
+            <div style={{ maxWidth: 500 }}>
+              <div className={styles.previewItem} style={{ aspectRatio: '16/9', cursor: 'default' }}>
+                <img src={getImageUrl(formData.image)} alt="" />
+              </div>
+              <div style={IMAGE_ACTIONS_STYLE}>
+                <button type="button" onClick={() => imageUploadRef.current?.click()} className={styles.editBtn} style={IMAGE_ACTION_BTN_STYLE} title="Заменить" aria-label="Заменить обложку">
+                  <Pencil size={14} /> Заменить
                 </button>
-                <button type="button" onClick={() => set({ image: '' })} className={styles.removeImage} title="Удалить" aria-label="Удалить обложку">
-                  <X size={14} />
+                <button type="button" onClick={() => set({ image: '' })} className={styles.deleteBtn} style={IMAGE_ACTION_BTN_STYLE} title="Удалить" aria-label="Удалить обложку">
+                  <X size={14} /> Удалить
                 </button>
               </div>
             </div>
@@ -667,14 +759,16 @@ export default function AdminPromotionEditPage() {
             id="promotionCardImageUpload"
           />
           {formData.cardImage ? (
-            <div className={styles.previewItem} style={{ maxWidth: 260, aspectRatio: '1/1', position: 'relative', overflow: 'hidden', borderRadius: 8 }}>
-              <img src={getImageUrl(formData.cardImage)} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-              <div style={{ position: 'absolute', top: 8, right: 8, display: 'flex', gap: 6 }}>
-                <button type="button" onClick={() => cardImageUploadRef.current?.click()} className={styles.removeImage} title="Заменить" aria-label="Заменить фото для карточки">
-                  <Pencil size={14} />
+            <div style={{ maxWidth: 260 }}>
+              <div className={styles.previewItem} style={{ aspectRatio: '1/1', cursor: 'default' }}>
+                <img src={getImageUrl(formData.cardImage)} alt="" />
+              </div>
+              <div style={IMAGE_ACTIONS_STYLE}>
+                <button type="button" onClick={() => cardImageUploadRef.current?.click()} className={styles.editBtn} style={IMAGE_ACTION_BTN_STYLE} title="Заменить" aria-label="Заменить фото для карточки">
+                  <Pencil size={14} /> Заменить
                 </button>
-                <button type="button" onClick={() => set({ cardImage: '' })} className={styles.removeImage} title="Удалить" aria-label="Удалить фото для карточки">
-                  <X size={14} />
+                <button type="button" onClick={() => set({ cardImage: '' })} className={styles.deleteBtn} style={IMAGE_ACTION_BTN_STYLE} title="Удалить" aria-label="Удалить фото для карточки">
+                  <X size={14} /> Удалить
                 </button>
               </div>
             </div>

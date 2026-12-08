@@ -17,7 +17,8 @@
 .input, .textarea { width: 100%; padding: 10px 12px; border: 1px solid #E5E7EB; border-radius: 10px; font-size: 14px; color: #0f172a; font-family: inherit; }
 .textarea { resize: vertical; }
 .switchRow { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #0f172a; }
-.preview { padding: 12px; border-radius: 12px; background: #f8fafc; grid-column: span 2; }
+/* Превью услуги — отдельной строкой во всю ширину: селект занимает 2 колонки, превью не «уезжает» в третью */
+.preview { padding: 12px; border-radius: 12px; background: #f8fafc; grid-column: 1 / -1; }
 .previewName { font-weight: 600; color: #0f172a; }
 .previewText { font-size: 13px; color: #64748b; }
 .previewHint { margin-top: 6px; font-size: 12px; color: #94a3b8; }
