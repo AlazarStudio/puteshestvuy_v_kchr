@@ -1,0 +1,59 @@
+.section {
+  display: grid;
+  grid-template-columns: 420px 1fr;
+  gap: 56px;
+  align-items: start;
+  margin-top: 72px;
+  padding: 44px;
+  background: #fff;
+  border-radius: 25px;
+  scroll-margin-top: 110px;
+}
+
+/* Без карточки события программа занимает всю ширину */
+.sectionSolo { grid-template-columns: 1fr; }
+
+.eventCol {
+  padding: 20px;
+  border-radius: 20px;
+  background: #eef4f8;
+}
+
+.programCol { padding-top: 8px; }
+
+.label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #156A60;
+}
+
+.title {
+  margin: 14px 0 12px;
+  font-size: 40px;
+  line-height: 1.1;
+  font-weight: 800;
+  color: #0f172a;
+  font-family: var(--font-montserrat);
+}
+
+.subline { font-size: 17px; color: #64748b; }
+
+.list {
+  margin: 24px 0 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.item { font-size: 18px; line-height: 1.5; color: #374151; }
+
+.item::marker { color: #156A60; }
+
+@media (max-width: 1024px) {
+  .section { grid-template-columns: 1fr; gap: 28px; padding: 22px; }
+  .title { font-size: 26px; }
+  .item { font-size: 16px; }
+}

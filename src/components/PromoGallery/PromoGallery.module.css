@@ -1,0 +1,36 @@
+.section {
+  margin-top: 72px;
+  padding: 44px;
+  background: #fff;
+  border-radius: 25px;
+}
+
+.title {
+  margin: 0 0 22px;
+  font-size: 34px;
+  font-weight: 800;
+  color: #0f172a;
+  font-family: var(--font-montserrat);
+}
+
+.stub {
+  display: flex;
+  align-items: center;
+  min-height: 180px;
+  padding: 32px;
+  border-radius: 18px;
+  background: #eef4f8;
+}
+
+.stubText {
+  font-size: 19px;
+  line-height: 1.5;
+  color: #374151;
+  max-width: 640px;
+}
+
+@media (max-width: 1024px) {
+  .section { padding: 22px; }
+  .title { font-size: 26px; }
+  .stubText { font-size: 16px; }
+}
