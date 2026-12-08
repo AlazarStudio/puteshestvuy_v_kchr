@@ -12,7 +12,10 @@ export default function PromoOffersBlock({ offers = [] }) {
     return PARTNER_TYPES.filter((t) => present.has(t))
   }, [offers])
 
-  const visible = active ? offers.filter((o) => o.partnerType === active) : offers
+  // Страховка: выбранный тип мог исчезнуть из новой акции — тогда показываем всё
+  const current = types.includes(active) ? active : ''
+
+  const visible = current ? offers.filter((o) => o.partnerType === current) : offers
 
   if (offers.length === 0) return null
 
@@ -20,10 +23,11 @@ export default function PromoOffersBlock({ offers = [] }) {
     <section id="offers" className={styles.section}>
       <h2 className={styles.title}>Предложения партнёров</h2>
 
-      <div className={styles.chips}>
+      <div className={styles.chips} role="group" aria-label="Фильтр по типу партнёра">
         <button
           type="button"
-          className={styles.chip + (active ? '' : ' ' + styles.chipActive)}
+          className={styles.chip + (current ? '' : ' ' + styles.chipActive)}
+          aria-pressed={!current}
           onClick={() => setActive('')}
         >
           Все · {offers.length}
@@ -32,7 +36,8 @@ export default function PromoOffersBlock({ offers = [] }) {
           <button
             key={type}
             type="button"
-            className={styles.chip + (active === type ? ' ' + styles.chipActive : '')}
+            className={styles.chip + (current === type ? ' ' + styles.chipActive : '')}
+            aria-pressed={current === type}
             onClick={() => setActive(type)}
           >
             {type}

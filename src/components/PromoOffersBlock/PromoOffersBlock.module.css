@@ -15,18 +15,28 @@
   border: 2px solid #E5E7EB;
   border-radius: 30px;
   background: #fff;
+  /* Та же пилюля, что у вкладок /promo */
+  font: inherit;
   font-size: 15px;
+  font-weight: 600;
   color: #0f172a;
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-.chipActive { background: #156A60; border-color: #156A60; color: #fff; }
+.chip:hover:not(.chipActive) { border-color: #156A60; color: #156A60; }
+
+/* Глобально outline снят, поэтому фокус с клавиатуры прорисовываем сами */
+.chip:focus-visible { outline: 2px solid #156A60; outline-offset: 2px; }
+
+.chipActive,
+.chipActive:hover { background: #156A60; border-color: #156A60; color: #fff; }
 
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 
 @media (max-width: 1024px) {
   .grid { grid-template-columns: 1fr; }
   .title { font-size: 26px; }
-  .chip { padding: 8px 18px; font-size: 13px; }
+  /* Ужатая пилюля не должна проваливаться ниже тач-таргета */
+  .chip { padding: 8px 18px; font-size: 13px; min-height: 40px; }
 }

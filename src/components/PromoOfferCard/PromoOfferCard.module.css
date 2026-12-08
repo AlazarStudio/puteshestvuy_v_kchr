@@ -72,6 +72,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
+  /* Карточки в ряду тянутся на разную высоту: контакты прижаты к низу */
+  margin-top: auto;
   padding-top: 12px;
   border-top: 1px solid #E5E7EB;
 }
@@ -80,7 +82,8 @@
 
 .contacts a:hover { text-decoration: underline; }
 
-.cardLink { color: #64748b !important; }
+/* Специфичность 0,2,1 выше .contacts a — без !important */
+.contacts a.cardLink { color: #64748b; }
 
 @media (max-width: 767px) {
   .card { padding: 18px; }

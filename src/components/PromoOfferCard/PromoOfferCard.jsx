@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import AppImage from '@/components/ui/AppImage'
-import { partnerInitials } from '@/lib/partnerTypes'
+import { partnerInitials, partnerTypeColor } from '@/lib/partnerTypes'
 import styles from './PromoOfferCard.module.css'
 
 /** Одна карточка предложения: партнёр, скидка, условия, «как получить» и контакты */
@@ -12,7 +12,11 @@ export default function PromoOfferCard({ offer }) {
   return (
     <article className={styles.card}>
       <header className={styles.head}>
-        <div className={styles.iconWrap}>
+        {/* Подложка нужна только инициалам: логотип лежит поверх своей картинки */}
+        <div
+          className={styles.iconWrap}
+          style={partner.icon ? undefined : { background: partnerTypeColor(offer.partnerType) }}
+        >
           {partner.icon ? (
             <AppImage src={partner.icon} alt={partner.name || ''} className={styles.icon} />
           ) : (

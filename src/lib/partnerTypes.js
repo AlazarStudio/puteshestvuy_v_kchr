@@ -14,6 +14,16 @@ const CATEGORY_TO_TYPE = {
 
 export const partnerTypeByCategory = (category) => CATEGORY_TO_TYPE[category] || ''
 
+/** Пастельные фоны плашки с инициалами: свой оттенок на каждый тип партнёра */
+const PARTNER_TYPE_COLORS = {
+  'Еда': '#fde8e0',
+  'Прокат': '#e3e9f7',
+  'Отели': '#e4efe4',
+  'Впечатления': '#f1e6f3',
+}
+
+export const partnerTypeColor = (type) => PARTNER_TYPE_COLORS[type] || '#eef2f6'
+
 /** Инициалы для плашки, когда логотипа нет: «Первый след» → «ПС» */
 export const partnerInitials = (name) => {
   const words = String(name || '').trim().split(/[\s-]+/).filter(Boolean)
