@@ -87,7 +87,7 @@ if (maintenance === 'true') {
 // (вызывает main() в конце модуля без guard'а) и как побочный эффект пишет
 // public/sitemap.xml и делает лишние запросы к API — не нужно для префендера.
 const STATIC_PATHS = [
-  '/', '/places', '/routes', '/services', '/news', '/events', '/gallery', '/region', '/map',
+  '/', '/places', '/routes', '/services', '/news', '/events', '/promo', '/gallery', '/region', '/map',
   '/legal/terms',
   '/legal/privacy-policy',
   '/legal/consent',
@@ -101,6 +101,7 @@ const DYNAMIC = [
   { prefix: '/routes', endpoint: '/routes' },
   { prefix: '/services', endpoint: '/services' },
   { prefix: '/events', endpoint: '/events' },
+  { prefix: '/promo', endpoint: '/promotions' },
 ]
 
 async function fetchSlugs(endpoint, extraQuery = '') {

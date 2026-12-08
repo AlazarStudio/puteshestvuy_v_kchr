@@ -15,6 +15,7 @@ const STATIC = [
   { loc: '/places', priority: '0.95', changefreq: 'weekly' },
   { loc: '/routes', priority: '0.95', changefreq: 'weekly' },
   { loc: '/services', priority: '0.80', changefreq: 'weekly' },
+  { loc: '/promo', priority: '0.85', changefreq: 'weekly' },
   { loc: '/region', priority: '0.70', changefreq: 'monthly' },
   { loc: '/news', priority: '0.65', changefreq: 'weekly' },
   { loc: '/legal/terms', priority: '0.30', changefreq: 'yearly' },
@@ -30,6 +31,7 @@ const DYNAMIC = [
   { path: '/routes', prefix: '/routes', priority: '0.70' },
   { path: '/services', prefix: '/services', priority: '0.55' },
   { path: '/news', prefix: '/news', priority: '0.55' },
+  { path: '/promo', prefix: '/promo', priority: '0.60' },
 ]
 
 async function fetchSlugs(endpoint) {

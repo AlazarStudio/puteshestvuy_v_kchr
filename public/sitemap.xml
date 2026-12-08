@@ -4,6 +4,7 @@
   <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/places</loc><priority>0.95</priority><changefreq>weekly</changefreq></url>
   <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/routes</loc><priority>0.95</priority><changefreq>weekly</changefreq></url>
   <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/services</loc><priority>0.80</priority><changefreq>weekly</changefreq></url>
+  <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/promo</loc><priority>0.85</priority><changefreq>weekly</changefreq></url>
   <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/region</loc><priority>0.70</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/news</loc><priority>0.65</priority><changefreq>weekly</changefreq></url>
   <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/legal/terms</loc><priority>0.30</priority><changefreq>yearly</changefreq></url>
@@ -12,8 +13,9 @@
   <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/legal/account-consent</loc><priority>0.30</priority><changefreq>yearly</changefreq></url>
   <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/legal/cookie-policy</loc><priority>0.30</priority><changefreq>yearly</changefreq></url>
   <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/legal/distribution-consent</loc><priority>0.30</priority><changefreq>yearly</changefreq></url>
-  <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/places/tsknyknky-1778148721781</loc><priority>0.70</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/places/test-1778147999135</loc><priority>0.70</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/places/ust-dzheguta-1779264378489</loc><priority>0.70</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/places/kompleks-medovye-vodopady-1779203446652</loc><priority>0.70</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/places/aul-kart-dzhurt-1778675661621</loc><priority>0.70</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/places/doroga-na-dzhily-su-1774511706953</loc><priority>0.70</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/places/kluhorskiy-pereval-1774361751131</loc><priority>0.70</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/places/hudesskiy-labirint-1773756619070</loc><priority>0.70</priority><changefreq>monthly</changefreq></url>
@@ -184,8 +186,8 @@
   <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/places/plato-bermamyt-1770045334594</loc><priority>0.70</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/places/ozero-hurla-kyol-1769704516584</loc><priority>0.70</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/places/sofiyskie-vodopady-1769702844071</loc><priority>0.70</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/routes/yarpyvrpyvryrp-1783973282427</loc><priority>0.70</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/routes/test-1783966266316</loc><priority>0.70</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/routes/avtomobil-nyy-marshrut-pod-svetom-zvezd-1778678484877</loc><priority>0.70</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/routes/marshrut-s-vidami-na-abhaziyu-arhyz-skaly-goryacheva-1778244669105</loc><priority>0.70</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/routes/natsional-nyy-marshrut-po-puti-drevnih-tsivilizatsiy-1777367169287</loc><priority>0.70</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/routes/natsional-nyy-turisticheskiy-marshrut-skazochnaya-karachaevo-cherkesiya-1777365482204</loc><priority>0.70</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/routes/rododendronovyy-ray-polyana-taulu-ozero-bezymyannoe-1773312145073</loc><priority>0.70</priority><changefreq>monthly</changefreq></url>
@@ -231,8 +233,8 @@
   <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/routes/ot-meda-do-narzana-medovye-vodopady-dolina-narzanov-1770731063208</loc><priority>0.70</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/routes/medovye-okrestnosti-medovye-vodopady-rim-gora-1770118882337</loc><priority>0.70</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/routes/na-granitse-regionov-kislovodsk-medovye-vodopady-1770716677590</loc><priority>0.70</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/services/test-1778837555209</loc><priority>0.55</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/services/test-1778151216079</loc><priority>0.55</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/services/turistsko-informatsionnyy-tsentr-taulu-1779114924981</loc><priority>0.55</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/services/turistsko-informatsionnyy-tsentr-katadze-center-1779103869898</loc><priority>0.55</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/services/azs-raritet-ali-berdukovskiy-1777974928282</loc><priority>0.55</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/services/azs-rosneft-habez-1777973117724</loc><priority>0.55</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/services/azs-raritet-kosh-habl-1777972825508</loc><priority>0.55</priority><changefreq>monthly</changefreq></url>
@@ -345,7 +347,7 @@
   <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/services/dolaev-artur-nurmagomedovich-1770304392414</loc><priority>0.55</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/services/shamanov-ruslan-vladimirovich-1770303175274</loc><priority>0.55</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/services/urusov-renat-hadzhimuratovich-1770302535395</loc><priority>0.55</priority><changefreq>monthly</changefreq></url>
-  <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/news/ayvpyp-1778150509521</loc><priority>0.55</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/news/vysokogornyy-bessmertnyy-polk-proshel-v-arhyze-1778584345571</loc><priority>0.55</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/news/turisticheskiy-potentsial-karachaevo-cherkesii-predstavili-na-mezhdunarodnoy-vystavke-1776073481351</loc><priority>0.55</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/news/nauka-legendy-i-gory-v-odnom-mul-tfil-me-1773325665543</loc><priority>0.55</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://xn--e1aggnekdj1c.xn--p1ai/news/amanauz-ot-gostinitsy-prizraka-do-otelya-pyatizvezdochnika-1770302020994</loc><priority>0.55</priority><changefreq>monthly</changefreq></url>
