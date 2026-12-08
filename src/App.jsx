@@ -18,6 +18,8 @@ const News_page = lazy(() => import('@/sections/News/News_page'))
 const NewsDetail = lazy(() => import('@/sections/News/NewsDetail/NewsDetail'))
 const Events_page = lazy(() => import('@/sections/Events/Events_page'))
 const EventDetail = lazy(() => import('@/sections/Events/EventDetail/EventDetail'))
+const Promotions_page = lazy(() => import('@/sections/Promotions/Promotions_page'))
+const PromoDetail = lazy(() => import('@/sections/Promotions/PromoDetail/PromoDetail'))
 const Services_page = lazy(() => import('@/sections/Services/Services_page'))
 const Gallery_page = lazy(() => import('@/sections/Gallery/Gallery_page'))
 const Map_page = lazy(() => import('@/sections/Map/Map_page'))
@@ -45,6 +47,8 @@ const AdminNewsPage = lazy(() => import('@/app/admin/news/page'))
 const AdminNewsEditPage = lazy(() => import('@/app/admin/news/[id]/page'))
 const AdminEventsPage = lazy(() => import('@/app/admin/events/page'))
 const AdminEventEditPage = lazy(() => import('@/app/admin/events/[id]/page'))
+const AdminPromotionsPage = lazy(() => import('@/app/admin/promotions/page'))
+const AdminPromotionEditPage = lazy(() => import('@/app/admin/promotions/[id]/page'))
 const AdminServicesPage = lazy(() => import('@/app/admin/services/page'))
 const AdminServiceEditPage = lazy(() => import('@/app/admin/services/[id]/page'))
 const AdminReviewsPage = lazy(() => import('@/app/admin/reviews/page'))
@@ -115,6 +119,11 @@ function EventDetailWrapper() {
   return <EventDetail slug={slug} />
 }
 
+function PromoDetailWrapper() {
+  const { slug } = useParams()
+  return <PromoDetail slug={slug} />
+}
+
 function RouteDetailWrapper() {
   const { slug } = useParams()
   return <RouteDetail routeSlug={slug} />
@@ -160,6 +169,8 @@ export default function App() {
           <Route path="news/:slug" element={<NewsDetailWrapper />} />
           <Route path="events" element={<Events_page />} />
           <Route path="events/:slug" element={<EventDetailWrapper />} />
+          <Route path="promo" element={<Promotions_page />} />
+          <Route path="promo/:slug" element={<PromoDetailWrapper />} />
           <Route path="services" element={<Services_page />} />
           <Route path="services/template" element={<TemplateListPage />} />
           <Route path="services/template/:type" element={<ServiceTemplatePreviewWrapper />} />
@@ -190,6 +201,8 @@ export default function App() {
           <Route path="news/:id" element={<AdminNewsEditPage />} />
           <Route path="events" element={<AdminEventsPage />} />
           <Route path="events/:id" element={<AdminEventEditPage />} />
+          <Route path="promotions" element={<AdminPromotionsPage />} />
+          <Route path="promotions/:id" element={<AdminPromotionEditPage />} />
           <Route path="services" element={<AdminServicesPage />} />
           <Route path="services/:id" element={<AdminServiceEditPage />} />
           <Route path="bookings" element={<AdminBookingsPage />} />

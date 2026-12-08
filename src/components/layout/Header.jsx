@@ -66,6 +66,8 @@ const pageConfig = [
   { path: '/news', initialColor: 'white', scrollThreshold: 200, enableScrollChange: true, backgroundColor: '#f1f3f8b7' },
   { path: '/events', initialColor: 'black', scrollThreshold: 1, enableScrollChange: false, backgroundColor: '#f1f3f8b7' },
   { path: '/events/*', initialColor: 'black', scrollThreshold: 1, enableScrollChange: false, backgroundColor: '#f1f3f8b7' },
+  { path: '/promo', initialColor: 'black', scrollThreshold: 1, enableScrollChange: false, backgroundColor: '#f1f3f8b7' },
+  { path: '/promo/*', initialColor: 'black', scrollThreshold: 1, enableScrollChange: false, backgroundColor: '#f1f3f8b7' },
   { path: '/merch', initialColor: 'white', scrollThreshold: 200, enableScrollChange: true, backgroundColor: '#f1f3f8b7' },
   { path: '/services', initialColor: 'white', scrollThreshold: 200, enableScrollChange: true, backgroundColor: '#f1f3f8b7' },
   { path: '/services/*', initialColor: 'black', scrollThreshold: 1, enableScrollChange: false, backgroundColor: '#f1f3f8b7' },
@@ -82,6 +84,7 @@ const AMANAUZ_PATH = '/places/artefakty-ekspeditsii-kollektsiya-amanauz-17748635
 
 /** Разделы, ушедшие под «Ещё»: порядок задаёт порядок в панели */
 const MORE_LINKS = [
+  { to: '/promo', label: 'Акции' },
   { to: '/events', label: 'Афиша' },
   { to: '/gallery', label: 'Фотогалерея' },
   { to: AMANAUZ_PATH, label: 'Экспедиция «Аманауз»' },
@@ -468,6 +471,9 @@ export default function Header() {
           </Link>
           <Link to="/news" className={`${styles.burgerLink} ${pathname === '/news' || pathname?.startsWith('/news/') ? styles.burgerLinkActive : ''}`} onClick={closeBurger}>
             Новости и статьи
+          </Link>
+          <Link to="/promo" className={`${styles.burgerLink} ${(pathname === '/promo' || pathname?.startsWith('/promo/')) ? styles.burgerLinkActive : ''}`} onClick={closeBurger}>
+            Акции
           </Link>
           <Link to="/events" className={`${styles.burgerLink} ${pathname === '/events' || pathname?.startsWith('/events/') ? styles.burgerLinkActive : ''}`} onClick={closeBurger}>
             Афиша

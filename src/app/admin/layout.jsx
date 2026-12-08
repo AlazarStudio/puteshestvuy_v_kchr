@@ -7,6 +7,7 @@ import {
   MapPin,
   Newspaper,
   CalendarDays,
+  Tag,
   Building2,
   Star,
   ClipboardList,
@@ -33,6 +34,7 @@ const menuItems = [
   { href: '/admin/routes', label: 'Маршруты', icon: Map, key: 'routes' },
   { href: '/admin/news', label: 'Новости и статьи', icon: Newspaper, key: 'news' },
   { href: '/admin/events', label: 'Афиша', icon: CalendarDays, key: null },
+  { href: '/admin/promotions', label: 'Акции', icon: Tag, key: null },
   { href: '/admin/services', label: 'Услуги', icon: Building2, key: 'services' },
   { href: '/admin/bookings', label: 'Бронирования', icon: ClipboardList, key: 'bookings' },
   { href: '/admin/reviews', label: 'Отзывы', icon: Star, key: 'reviews' },
@@ -216,7 +218,8 @@ export default function AdminLayout() {
                   part === 'region' ? 'О регионе' :
                   part === 'footer' ? 'Подвал сайта' :
                   part === 'suggestions' ? 'Предложения' :
-                  part === 'gallery' ? 'Фотогалерея' : part;
+                  part === 'gallery' ? 'Фотогалерея' :
+                  part === 'promotions' ? 'Акции' : part;
               const href = '/' + arr.slice(0, index + 1).join('/');
               return (
                 <span key={index}>
