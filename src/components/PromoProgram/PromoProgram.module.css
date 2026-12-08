@@ -46,6 +46,9 @@
 .list {
   margin: 24px 0 0;
   padding-left: 22px;
+  /* Tailwind-preflight сбрасывает list-style: без этого пункты программы идут без маркеров */
+  list-style: disc;
+  list-style-position: outside;
   display: flex;
   flex-direction: column;
   gap: 12px;
