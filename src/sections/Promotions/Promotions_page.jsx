@@ -1,3 +1,138 @@
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import CenterBlock from '@/components/CenterBlock/CenterBlock'
+import PromoCard from '@/components/PromoCard/PromoCard'
+import Seo from '@/components/Seo/Seo'
+import { collectionPage, itemList, breadcrumbList } from '@/lib/seo/schema'
+import { absoluteUrl } from '@/lib/seo/config'
+import { publicPromotionsAPI } from '@/lib/api'
+import styles from './Promotions_page.module.css'
+
+const LIMIT = 12
+
 export default function Promotions_page() {
-  return <main style={{ padding: '150px 0 80px', textAlign: 'center' }}>Акции и предложения — в разработке</main>
+  const [searchParams, setSearchParams] = useSearchParams()
+  const page = parseInt(searchParams.get('page'), 10) || 1
+  const when = searchParams.get('when') === 'past' ? 'past' : 'upcoming'
+  const isPast = when === 'past'
+
+  const [items, setItems] = useState([])
+  const [pages, setPages] = useState(1)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    publicPromotionsAPI
+      .getAll({ page, limit: LIMIT, ...(isPast ? { when: 'past' } : {}) })
+      .then(({ data }) => {
+        if (cancelled) return
+        setItems(data?.items || [])
+        setPages(data?.pagination?.pages || 1)
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setItems([])
+          setPages(1)
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [page, isPast])
+
+  // Единственное место сборки адреса: иначе при переходе теряется один из параметров
+  const buildParams = ({ when: w = when, page: p = 1 }) => {
+    const next = {}
+    if (w === 'past') next.when = 'past'
+    if (p > 1) next.page = String(p)
+    return next
+  }
+
+  const selectWhen = (value) => setSearchParams(buildParams({ when: value, page: 1 }))
+
+  const goToPage = (p) => {
+    setSearchParams(buildParams({ page: p }))
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  return (
+    <main className={styles.main}>
+      <Seo
+        title="Акции и предложения Карачаево-Черкесии"
+        description="Акции партнёров и специальные предложения на время мероприятий Карачаево-Черкесии: скидки на прокат, проживание, питание и впечатления."
+        path="/promo"
+        jsonLd={[
+          collectionPage({
+            name: 'Акции и предложения',
+            description: isPast
+              ? 'Прошедшие акции партнёров Карачаево-Черкесии.'
+              : 'Действующие акции партнёров Карачаево-Черкесии.',
+            url: absoluteUrl('/promo'),
+          }),
+          itemList(items.slice(0, 20).map((p) => ({ name: p.title, url: absoluteUrl('/promo/' + p.slug) }))),
+          breadcrumbList([
+            { name: 'Главная', url: absoluteUrl('/') },
+            { name: 'Акции и предложения', url: absoluteUrl('/promo') },
+          ]),
+        ]}
+      />
+
+      <CenterBlock>
+        <section className={styles.section}>
+          <h1 className={styles.title}>Акции и предложения</h1>
+
+          <div className={styles.tabs}>
+            <button
+              type="button"
+              className={`${styles.tab} ${isPast ? '' : styles.tabActive}`}
+              onClick={() => selectWhen('upcoming')}
+            >
+              Действующие
+            </button>
+            <button
+              type="button"
+              className={`${styles.tab} ${isPast ? styles.tabActive : ''}`}
+              onClick={() => selectWhen('past')}
+            >
+              Прошедшие
+            </button>
+          </div>
+
+          {loading ? (
+            <div className={styles.empty}>Загрузка...</div>
+          ) : items.length === 0 ? (
+            <div className={styles.empty}>
+              <p>{isPast ? 'Прошедших акций пока нет' : 'Действующих акций пока нет'}</p>
+            </div>
+          ) : (
+            <div className={styles.grid}>
+              {items.map((promotion) => (
+                <PromoCard key={promotion.id} promotion={promotion} />
+              ))}
+            </div>
+          )}
+
+          {!loading && pages > 1 && (
+            <div className={styles.pagination}>
+              {Array.from({ length: pages }, (_, i) => i + 1).map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  className={`${styles.page} ${p === page ? styles.pageActive : ''}`}
+                  onClick={() => goToPage(p)}
+                  aria-current={p === page ? 'page' : undefined}
+                >
+                  {p}
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+      </CenterBlock>
+    </main>
+  )
 }

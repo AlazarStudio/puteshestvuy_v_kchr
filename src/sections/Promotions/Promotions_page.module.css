@@ -1,0 +1,137 @@
+.main {
+  background-color: #F1F3F8;
+  min-height: 60vh;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  padding: 150px 0 80px;
+}
+
+.title {
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 130%;
+  text-transform: uppercase;
+  color: #0f172a;
+}
+
+/* Своего отступа снизу нет: секция уже разделяет блоки через gap,
+   и margin складывался бы с ним, выбивая вкладки из ритма страницы */
+.tabs {
+  display: flex;
+  gap: 10px;
+}
+
+.tab {
+  padding: 10px 28px;
+  border-radius: 30px;
+  border: 2px solid #e5e7eb;
+  background: #fff;
+  color: #374151;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.tab:hover {
+  border-color: #156A60;
+  color: #156A60;
+}
+
+.tabActive,
+.tabActive:hover {
+  background: #156A60;
+  border-color: #156A60;
+  color: #fff;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+}
+
+.empty {
+  padding: 60px 20px;
+  text-align: center;
+  font-size: 18px;
+  color: #64748b;
+}
+
+.empty p {
+  margin: 0 0 16px;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.page {
+  min-width: 40px;
+  height: 40px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #fff;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  color: #374151;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.page:hover:not(.pageActive) {
+  border-color: #156A60;
+  color: #156A60;
+}
+
+.pageActive {
+  background-color: #156A60;
+  border-color: #156A60;
+  color: #fff;
+}
+
+@media (min-width: 768px) and (max-width: 1200px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 767px) {
+  .grid { grid-template-columns: 1fr; gap: 18px; }
+}
+
+@media (min-width: 320px) and (max-width: 1400px) {
+  .section {
+    padding: 110px 10px 40px;
+    gap: 20px;
+  }
+
+  .title {
+    font-size: 24px;
+  }
+
+  /* Вкладки ужимаются вместе с заголовком: иначе на узком экране
+     они возвышались бы над содержимым, которое стоит прямо под ними */
+  .tab {
+    padding: 8px 18px;
+    font-size: 13px;
+  }
+
+  .empty {
+    padding: 40px 10px;
+    font-size: 16px;
+  }
+}
