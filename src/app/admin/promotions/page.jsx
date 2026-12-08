@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Plus, Search, Pencil, Trash2, Tag, ChevronLeft, ChevronRight, ExternalLink, ArrowUpDown, ArrowUp, ArrowDown, RotateCcw } from 'lucide-react';
 import { promotionsAPI, getImageUrl } from '@/lib/api';
@@ -9,18 +9,29 @@ import styles from '../admin.module.css';
 const DEFAULT_SORT_BY = 'startAt';
 const DEFAULT_SORT_ORDER = 'desc';
 const MIN_LOADING_MS = 500;
+// Страница списка запоминается перед переходом в форму, чтобы «Назад» вернул на неё же
+const RETURN_PAGE_KEY = 'admin_promotions_return_page';
+
+const parsePageParam = (value) => {
+  const parsed = parseInt(value, 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+};
 
 export default function PromotionsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [promotions, setPromotions] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [pagination, setPagination] = useState({ page: 1, pages: 1, total: 0 });
-  const [page, setPage] = useState(1);
+  // Страница живёт в URL (?page=): ссылку на список можно передать, а форма
+  // возвращает на ту же страницу через admin_promotions_return_page
+  const page = parsePageParam(searchParams.get('page'));
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [confirmModal, setConfirmModal] = useState(null);
   const [alertModal, setAlertModal] = useState({ open: false, title: '', message: '' });
   const [togglingId, setTogglingId] = useState(null);
+  // Пока DELETE в полёте, подтверждение в модалке заблокировано от второго клика
+  const [isDeleting, setIsDeleting] = useState(false);
   // Счётчик повторных загрузок: перезапрашиваем после удаления, не меняя page
   const [reloadKey, setReloadKey] = useState(0);
   const mountedRef = useRef(true);
@@ -43,13 +54,62 @@ export default function PromotionsPage() {
     };
   }, []);
 
-  // Поиск с debounce 400 мс: поле ввода не дёргает запрос на каждый символ
+  // Единственный способ сменить страницу — записать её в URL
+  const setPage = useCallback(
+    (nextPage) => {
+      const nextParams = new URLSearchParams(searchParams);
+      if (nextPage <= 1) {
+        nextParams.delete('page');
+      } else {
+        nextParams.set('page', String(nextPage));
+      }
+      setSearchParams(nextParams, { replace: true });
+    },
+    [searchParams, setSearchParams]
+  );
+
+  const closeAlert = useCallback(() => {
+    setAlertModal({ open: false, title: '', message: '' });
+  }, []);
+
+  // Повтор загрузки после ошибки: модалка закрывается, список перезапрашивается
+  const retryLoad = useCallback(() => {
+    setAlertModal({ open: false, title: '', message: '' });
+    setReloadKey((key) => key + 1);
+  }, []);
+
+  // Возврат с формы редактирования: форма уже кладёт ?page=, но если ссылка
+  // пришла без него — восстанавливаем сохранённую страницу
   useEffect(() => {
+    const saved = localStorage.getItem(RETURN_PAGE_KEY);
+    if (!saved) return;
+    localStorage.removeItem(RETURN_PAGE_KEY);
+    const savedPage = parsePageParam(saved);
+    if (savedPage === parsePageParam(searchParams.get('page'))) return;
+    const nextParams = new URLSearchParams(searchParams);
+    if (savedPage === 1) {
+      nextParams.delete('page');
+    } else {
+      nextParams.set('page', String(savedPage));
+    }
+    setSearchParams(nextParams, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Поиск с debounce 400 мс: поле ввода не дёргает запрос на каждый символ.
+  // Сравниваем с последним применённым значением, а не с «первым рендером»:
+  // иначе в StrictMode повторный прогон эффекта сбросил бы ?page= на 1
+  const appliedSearchRef = useRef(searchQuery);
+  useEffect(() => {
+    if (searchQuery === appliedSearchRef.current) return undefined;
     const timer = setTimeout(() => {
+      appliedSearchRef.current = searchQuery;
       setDebouncedSearch(searchQuery);
+      // Новый запрос всегда начинается с первой страницы
       setPage(1);
     }, 400);
     return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchQuery]);
 
   useEffect(() => {
@@ -75,9 +135,14 @@ export default function PromotionsPage() {
       .catch((error) => {
         if (cancelled) return;
         console.error('Ошибка загрузки акций:', error);
-        setPromotions([]);
-        setPagination({ page: 1, pages: 1, total: 0 });
-        setAlertModal({ open: true, title: 'Ошибка', message: 'Не удалось загрузить акции' });
+        // Список не очищаем: иначе после закрытия модалки пользователь видит
+        // «Акций пока нет» вместо последних успешно загруженных данных
+        setAlertModal({
+          open: true,
+          title: 'Ошибка загрузки',
+          message: 'Не удалось загрузить акции. Проверьте соединение и повторите попытку.',
+          onRetry: retryLoad,
+        });
       })
       .finally(() => {
         // Запрос устарел — таймер не нужен, иначе он переживёт размонтирование
@@ -98,16 +163,17 @@ export default function PromotionsPage() {
     const newSortOrder = sortBy === field ? (sortOrder === 'asc' ? 'desc' : 'asc') : 'asc';
     newParams.set('sortBy', field);
     newParams.set('sortOrder', newSortOrder);
+    // Другая сортировка — снова первая страница
+    newParams.delete('page');
     setSearchParams(newParams, { replace: true });
-    setPage(1);
   };
 
   const handleResetSort = () => {
     const newParams = new URLSearchParams(searchParams);
     newParams.delete('sortBy');
     newParams.delete('sortOrder');
+    newParams.delete('page');
     setSearchParams(newParams, { replace: true });
-    setPage(1);
   };
 
   const handleLimitChange = (newLimit) => {
@@ -154,6 +220,7 @@ export default function PromotionsPage() {
       cancelLabel: 'Отмена',
       variant: 'danger',
       onConfirm: async () => {
+        setIsDeleting(true);
         try {
           await promotionsAPI.delete(id);
           if (!mountedRef.current) return;
@@ -170,6 +237,8 @@ export default function PromotionsPage() {
           if (!mountedRef.current) return;
           setConfirmModal(null);
           setAlertModal({ open: true, title: 'Ошибка', message: 'Ошибка удаления акции' });
+        } finally {
+          if (mountedRef.current) setIsDeleting(false);
         }
       },
       onCancel: () => setConfirmModal(null),
@@ -182,6 +251,12 @@ export default function PromotionsPage() {
     ) : (
       <ArrowUpDown size={14} className={styles.sortIconInactive} />
     );
+
+  // aria-sort вешается только на активную колонку — так его читают скринридеры
+  const ariaSortFor = (field) => {
+    if (sortBy !== field) return undefined;
+    return sortOrder === 'asc' ? 'ascending' : 'descending';
+  };
 
   const renderPagination = () => (
     <>
@@ -234,39 +309,44 @@ export default function PromotionsPage() {
             <p>Загрузка...</p>
           </div>
         ) : promotions.length === 0 ? (
-          <div className={styles.emptyState}>
-            <div className={styles.icon}><Tag size={48} /></div>
-            <h3>Акций пока нет</h3>
-            <p>Добавьте первую акцию</p>
-          </div>
+          debouncedSearch.trim() ? (
+            <div className={styles.emptyState}>
+              <div className={styles.icon}><Search size={48} /></div>
+              <h3>Ничего не найдено</h3>
+              <p>По запросу «{debouncedSearch.trim()}» акций нет</p>
+            </div>
+          ) : (
+            <div className={styles.emptyState}>
+              <div className={styles.icon}><Tag size={48} /></div>
+              <h3>Акций пока нет</h3>
+              <p>Добавьте первую акцию</p>
+            </div>
+          )
         ) : (
           <table className={styles.table}>
             <thead>
               <tr>
                 <th>Изображение</th>
-                <th
-                  className={`${styles.titleCell} ${styles.sortableHeader}`}
-                  onClick={() => handleSort('title')}
-                >
-                  <span className={styles.sortHeaderInner}>
+                <th className={`${styles.titleCell} ${styles.sortableHeader}`} aria-sort={ariaSortFor('title')}>
+                  <button type="button" className={styles.sortHeaderBtn} onClick={() => handleSort('title')}>
                     <span>Название</span>
                     {renderSortIcon('title')}
-                  </span>
+                  </button>
                 </th>
-                <th className={styles.sortableHeader} onClick={() => handleSort('startAt')}>
-                  <span className={styles.sortHeaderInner}>
+                <th className={styles.sortableHeader} aria-sort={ariaSortFor('startAt')}>
+                  <button type="button" className={styles.sortHeaderBtn} onClick={() => handleSort('startAt')}>
                     <span>Даты</span>
                     {renderSortIcon('startAt')}
-                  </span>
+                  </button>
                 </th>
                 <th className={styles.locationCell}>
                   <span className={styles.sortHeaderInner}>Локация</span>
                 </th>
-                <th className={styles.sortableHeader} onClick={() => handleSort('isActive')}>
-                  <span className={styles.sortHeaderInner}>
+                <th className={styles.sortableHeader} aria-sort={ariaSortFor('isActive')}>
+                  <button type="button" className={styles.sortHeaderBtn} onClick={() => handleSort('isActive')}>
                     <span>Статус</span>
                     {renderSortIcon('isActive')}
-                  </span>
+                  </button>
                 </th>
                 <th>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -326,8 +406,10 @@ export default function PromotionsPage() {
                       <div className={styles.actions}>
                         <Link
                           to={`/admin/promotions/${item.id}`}
+                          onClick={() => localStorage.setItem(RETURN_PAGE_KEY, String(page))}
                           className={styles.editBtn}
                           title="Редактировать"
+                          aria-label="Редактировать"
                         >
                           <Pencil size={16} />
                         </Link>
@@ -338,6 +420,7 @@ export default function PromotionsPage() {
                             rel="noopener noreferrer"
                             className={styles.viewBtn}
                             title="Просмотреть на сайте"
+                            aria-label="Просмотреть на сайте"
                           >
                             <ExternalLink size={16} />
                           </a>
@@ -346,7 +429,7 @@ export default function PromotionsPage() {
                             className={`${styles.viewBtn} ${styles.viewBtnDisabled}`}
                             title="Включите видимость, чтобы просмотреть на сайте"
                           >
-                            <ExternalLink size={16} />
+                            <ExternalLink size={16} aria-hidden />
                           </span>
                         )}
                         <button
@@ -382,6 +465,7 @@ export default function PromotionsPage() {
         confirmLabel={confirmModal?.confirmLabel}
         cancelLabel={confirmModal?.cancelLabel}
         variant={confirmModal?.variant}
+        confirmDisabled={isDeleting}
         onConfirm={confirmModal?.onConfirm}
         onCancel={confirmModal?.onCancel}
       />
@@ -389,7 +473,9 @@ export default function PromotionsPage() {
         open={alertModal.open}
         title={alertModal.title}
         message={alertModal.message}
-        onClose={() => setAlertModal({ open: false, title: '', message: '' })}
+        retryLabel={alertModal.onRetry ? 'Повторить' : undefined}
+        onRetry={alertModal.onRetry}
+        onClose={closeAlert}
       />
     </div>
   );

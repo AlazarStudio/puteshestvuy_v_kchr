@@ -3,6 +3,9 @@
 import { AlertTriangle } from 'lucide-react';
 import styles from './Modal.module.css';
 
+// Заблокированная кнопка должна выглядеть неактивной: общий .btn не гасит цвет
+const DISABLED_BTN_STYLE = { opacity: 0.6, cursor: 'not-allowed' };
+
 export default function ConfirmModal({
   open,
   title = 'Подтверждение',
@@ -10,6 +13,8 @@ export default function ConfirmModal({
   confirmLabel = 'Подтвердить',
   cancelLabel = 'Отмена',
   variant = 'default', // 'default' | 'danger'
+  // Блокирует подтверждение, пока идёт запрос (например, DELETE): от двойного клика
+  confirmDisabled = false,
   onConfirm,
   onCancel,
   dialogStyle,
@@ -39,6 +44,9 @@ export default function ConfirmModal({
               type="button"
               className={`${styles.btn} ${variant === 'danger' ? styles.btnDanger : styles.btnConfirm}`}
               onClick={onConfirm}
+              disabled={confirmDisabled}
+              aria-busy={confirmDisabled || undefined}
+              style={confirmDisabled ? DISABLED_BTN_STYLE : undefined}
             >
               {confirmLabel}
             </button>

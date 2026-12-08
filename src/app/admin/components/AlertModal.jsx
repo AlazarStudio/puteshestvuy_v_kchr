@@ -9,6 +9,9 @@ export default function AlertModal({
   message,
   buttonLabel = 'OK',
   variant = 'error', // 'error' | 'info'
+  // Необязательное действие «Повторить»: показывает вторую кнопку рядом с OK
+  retryLabel = 'Повторить',
+  onRetry,
   onClose,
 }) {
   if (!open) return null;
@@ -28,7 +31,12 @@ export default function AlertModal({
         </div>
         <div className={styles.body}>
           {message && <p className={styles.message}>{message}</p>}
-          <div className={`${styles.actions} ${styles.actionsSingle}`}>
+          <div className={`${styles.actions} ${onRetry ? '' : styles.actionsSingle}`}>
+            {onRetry && (
+              <button type="button" className={`${styles.btn} ${styles.btnCancel}`} onClick={onRetry}>
+                {retryLabel}
+              </button>
+            )}
             <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} onClick={onClose}>
               {buttonLabel}
             </button>

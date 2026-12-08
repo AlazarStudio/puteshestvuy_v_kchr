@@ -901,6 +901,27 @@
   white-space: nowrap;
 }
 
+/* Заголовок сортировки — настоящая кнопка: работает с клавиатуры и с скринридером */
+.sortHeaderBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sortHeaderBtn:focus-visible {
+  outline: 2px solid #156A60;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
 .sortIconInactive {
   opacity: 0.3;
   transition: opacity 0.2s;

@@ -342,7 +342,20 @@ export default function AdminPromotionEditPage() {
     }
   }, [formData, isNew, navigate, params.id, isUploading]);
 
-  const navigateToList = useCallback(() => navigate('/admin/promotions'), [navigate]);
+  // Возврат на ту страницу списка, с которой открыли редактирование
+  // (список кладёт её в admin_promotions_return_page перед переходом в форму)
+  const navigateToList = useCallback(() => {
+    const savedReturnPage = localStorage.getItem('admin_promotions_return_page');
+    if (savedReturnPage) {
+      const savedPage = parseInt(savedReturnPage, 10);
+      localStorage.removeItem('admin_promotions_return_page');
+      if (savedPage > 1) {
+        navigate(`/admin/promotions?page=${savedPage}`);
+        return;
+      }
+    }
+    navigate('/admin/promotions');
+  }, [navigate]);
 
   const goToList = useCallback(() => {
     setLeaveModalOpen(false);
