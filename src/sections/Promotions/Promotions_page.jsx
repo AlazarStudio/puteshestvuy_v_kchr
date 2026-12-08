@@ -19,10 +19,18 @@ export default function Promotions_page() {
   const [items, setItems] = useState([])
   const [pages, setPages] = useState(1)
   const [loading, setLoading] = useState(true)
+  // Ошибка сети — отдельное состояние: пустой список при сбое выдавал бы
+  // «акций пока нет», то есть врал о содержимом каталога
+  const [error, setError] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
+
+  // reloadKey в зависимостях — повторная загрузка без дублирования логики в кнопке
+  const retry = () => setReloadKey((k) => k + 1)
 
   useEffect(() => {
     let cancelled = false
     setLoading(true)
+    setError(false)
     publicPromotionsAPI
       .getAll({ page, limit: LIMIT, ...(isPast ? { when: 'past' } : {}) })
       .then(({ data }) => {
@@ -32,6 +40,7 @@ export default function Promotions_page() {
       })
       .catch(() => {
         if (!cancelled) {
+          setError(true)
           setItems([])
           setPages(1)
         }
@@ -42,7 +51,7 @@ export default function Promotions_page() {
     return () => {
       cancelled = true
     }
-  }, [page, isPast])
+  }, [page, isPast, reloadKey])
 
   // Единственное место сборки адреса: иначе при переходе теряется один из параметров
   const buildParams = ({ when: w = when, page: p = 1 }) => {
@@ -73,12 +82,14 @@ export default function Promotions_page() {
               : 'Действующие акции партнёров Карачаево-Черкесии.',
             url: absoluteUrl('/promo'),
           }),
-          itemList(items.slice(0, 20).map((p) => ({ name: p.title, url: absoluteUrl('/promo/' + p.slug) }))),
+          // Пустой ItemList — невалидная разметка для пререндера: без элементов блока нет вовсе
+          items.length > 0 &&
+            itemList(items.slice(0, 20).map((p) => ({ name: p.title, url: absoluteUrl('/promo/' + p.slug) }))),
           breadcrumbList([
             { name: 'Главная', url: absoluteUrl('/') },
             { name: 'Акции и предложения', url: absoluteUrl('/promo') },
           ]),
-        ]}
+        ].filter(Boolean)}
       />
 
       <CenterBlock>
@@ -104,6 +115,13 @@ export default function Promotions_page() {
 
           {loading ? (
             <div className={styles.empty}>Загрузка...</div>
+          ) : error ? (
+            <div className={styles.empty}>
+              <p>Не удалось загрузить акции</p>
+              <button type="button" className={styles.retry} onClick={retry}>
+                Повторить
+              </button>
+            </div>
           ) : items.length === 0 ? (
             <div className={styles.empty}>
               <p>{isPast ? 'Прошедших акций пока нет' : 'Действующих акций пока нет'}</p>
