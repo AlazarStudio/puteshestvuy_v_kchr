@@ -1,0 +1,32 @@
+.section { margin-top: 64px; scroll-margin-top: 110px; }
+
+.title {
+  margin: 0 0 22px;
+  font-size: 34px;
+  font-weight: 800;
+  color: #0f172a;
+  font-family: var(--font-montserrat);
+}
+
+.chips { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 26px; }
+
+.chip {
+  padding: 12px 26px;
+  border: 2px solid #E5E7EB;
+  border-radius: 30px;
+  background: #fff;
+  font-size: 15px;
+  color: #0f172a;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.chipActive { background: #156A60; border-color: #156A60; color: #fff; }
+
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+
+@media (max-width: 1024px) {
+  .grid { grid-template-columns: 1fr; }
+  .title { font-size: 26px; }
+  .chip { padding: 8px 18px; font-size: 13px; }
+}
