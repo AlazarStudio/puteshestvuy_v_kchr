@@ -218,6 +218,14 @@ export const eventsAPI = {
   delete: (id) => api.delete(`/admin/events/${id}`),
 };
 
+export const promotionsAPI = {
+  getAll: (params) => api.get('/admin/promotions', { params }),
+  getById: (id) => api.get(`/admin/promotions/${id}`),
+  create: (data) => api.post('/admin/promotions', data),
+  update: (id, data) => api.put(`/admin/promotions/${id}`, data),
+  delete: (id) => api.delete(`/admin/promotions/${id}`),
+};
+
 // News API (public — для страницы «Новости и статьи»)
 export const publicNewsAPI = {
   getAll: (params) => api.get('/news', { params }),
@@ -227,6 +235,11 @@ export const publicNewsAPI = {
 export const publicEventsAPI = {
   getAll: (params) => api.get('/events', { params }),
   getByIdOrSlug: (idOrSlug) => api.get(`/events/${idOrSlug}`),
+};
+
+export const publicPromotionsAPI = {
+  getAll: (params) => api.get('/promotions', { params }),
+  getByIdOrSlug: (idOrSlug) => api.get(`/promotions/${idOrSlug}`),
 };
 
 // Services API (admin)
