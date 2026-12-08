@@ -13,13 +13,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 220px;
+  /* Один размер задаёт и высоту панели, и высоту логотипа */
+  --logo-size: 220px;
+  min-height: var(--logo-size);
   border-radius: 18px;
   background: #0c4a6e;
   overflow: hidden;
 }
 
-.logo { width: 100%; height: 220px; object-fit: contain; }
+.logo { width: 100%; height: var(--logo-size); object-fit: contain; }
 
 .initials {
   font-size: 64px;
@@ -97,8 +99,8 @@
 
 @media (max-width: 1024px) {
   .card { grid-template-columns: 1fr; gap: 24px; padding: 24px; }
-  .logoWrap { min-height: 180px; }
-  .logo { height: 180px; }
+  /* Логотип и его панель масштабируются одним значением — без дублирования 180px */
+  .logoWrap { --logo-size: 180px; }
   .name { font-size: 26px; }
   .value { font-size: 40px; }
   .offerText { font-size: 17px; }

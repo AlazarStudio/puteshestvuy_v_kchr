@@ -13,6 +13,9 @@
 /* Без карточки события программа занимает всю ширину */
 .sectionSolo { grid-template-columns: 1fr; }
 
+/* Осталось только событие: колонка программы не рендерится, ширина карточки прежняя */
+.sectionEventOnly { grid-template-columns: 420px; }
+
 .eventCol {
   padding: 20px;
   border-radius: 20px;

@@ -1,6 +1,8 @@
 .main {
   background: #F1F3F8;
   padding-bottom: 80px;
+  /* Одинаковая высота у состояний загрузки и контента: без неё страница «прыгает» */
+  min-height: 100vh;
 }
 
 .hero {
@@ -10,6 +12,9 @@
   margin-top: 96px;
   background: #0c4a6e;
 }
+
+/* Без обложки половина hero была бы пустой тёмной панелью — раскрываем на всю ширину */
+.heroNoImage { grid-template-columns: 1fr; }
 
 .heroImage { overflow: hidden; }
 
@@ -63,6 +68,12 @@
 
 .heroLink { color: #fff; font-weight: 700; text-decoration: underline; }
 
+/* Обёртка контента: отступы на мобильном живут здесь, а не в CenterBlock */
+.content {
+  width: 100%;
+  box-sizing: border-box;
+}
+
 .breadCrumbs {
   display: flex;
   align-items: center;
@@ -95,6 +106,16 @@
 .loading,
 .error { padding: 180px 0 60px; text-align: center; color: #64748b; }
 
+/* Заголовок служебных состояний: страница не должна оставаться без h1 */
+.stateTitle {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 800;
+  color: #0f172a;
+  font-family: var(--font-montserrat);
+}
+
 .backLink {
   display: block;
   margin-top: 12px;
@@ -103,10 +124,14 @@
 }
 
 @media (max-width: 1024px) {
-  .hero { grid-template-columns: 1fr; min-height: 0; }
+  .hero,
+  .heroNoImage { grid-template-columns: 1fr; min-height: 0; }
   .heroPanel { padding: 36px 24px 44px; gap: 16px; }
   .heroTitle { font-size: 34px; }
   .heroDate { font-size: 19px; }
   .heroMeta { font-size: 16px; }
   .sectionTitle { font-size: 26px; }
+  /* Крошки, лид и секции не должны прилипать к краям экрана */
+  .content { padding: 0 16px; }
+  .stateTitle { font-size: 22px; }
 }

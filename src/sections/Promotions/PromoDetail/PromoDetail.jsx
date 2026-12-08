@@ -57,7 +57,10 @@ export default function PromoDetail({ slug }) {
       <main className={styles.main}>
         <Seo noindex title="Акция — Путешествуй КЧР" />
         <CenterBlock>
-          <div className={styles.loading}>Загрузка...</div>
+          <div className={styles.loading}>
+            {/* h1 нужен и в служебных состояниях: без него страница идёт без заголовка */}
+            <h1 className={styles.stateTitle}>Загрузка…</h1>
+          </div>
         </CenterBlock>
       </main>
     )
@@ -68,7 +71,9 @@ export default function PromoDetail({ slug }) {
       <main className={styles.main}>
         <Seo noindex title="Акция — Путешествуй КЧР" />
         <CenterBlock>
-          <div className={styles.error}>{error || 'Акция не найдена'}</div>
+          <div className={styles.error}>
+            <h1 className={styles.stateTitle}>{error || 'Акция не найдена'}</h1>
+          </div>
           <Link to="/promo" className={styles.backLink}>← Все акции</Link>
         </CenterBlock>
       </main>
@@ -105,12 +110,13 @@ export default function PromoDetail({ slug }) {
         ]}
       />
 
-      <section className={styles.hero}>
-        <div className={styles.heroImage}>
-          {promotion.image && (
+      {/* Без обложки hero — одна колонка на всю ширину, без пустой тёмной половины */}
+      <section className={promotion.image ? styles.hero : styles.hero + ' ' + styles.heroNoImage}>
+        {promotion.image && (
+          <div className={styles.heroImage}>
             <AppImage src={promotion.image} alt={promotion.title} variant="cover" eager />
-          )}
-        </div>
+          </div>
+        )}
         <div className={styles.heroPanel}>
           <h1 className={styles.heroTitle}>{promotion.title}</h1>
           {date && <div className={styles.heroDate}>{date}</div>}
@@ -123,38 +129,41 @@ export default function PromoDetail({ slug }) {
       </section>
 
       <CenterBlock>
-        <div className={styles.breadCrumbs}>
-          <Link to="/">Главная</Link>
-          <BreadcrumbArrow />
-          <Link to="/promo">Акции и предложения</Link>
-          <BreadcrumbArrow />
-          <span>{promotion.title}</span>
+        {/* Боковые отступы контента на мобильном: у CenterBlock их нет */}
+        <div className={styles.content}>
+          <div className={styles.breadCrumbs}>
+            <Link to="/">Главная</Link>
+            <BreadcrumbArrow />
+            <Link to="/promo">Акции и предложения</Link>
+            <BreadcrumbArrow />
+            <span>{promotion.title}</span>
+          </div>
+
+          {promotion.shortDescription && (
+            <p className={styles.lead}>{promotion.shortDescription}</p>
+          )}
+
+          {mainPartner && <PromoMainPartner offer={mainPartner} />}
+
+          <PromoOffersBlock offers={gridOffers} />
+
+          <PromoProgram promotion={promotion} />
+
+          {hasCoords && (
+            <section className={styles.mapSection}>
+              <h2 className={styles.sectionTitle}>Как добраться</h2>
+              <YandexMapPlace
+                latitude={promotion.latitude}
+                longitude={promotion.longitude}
+                title={promotion.title}
+                location={promotion.location}
+                image={promotion.image}
+              />
+            </section>
+          )}
+
+          <PromoGallery images={promotion.images || []} stub={promotion.galleryStub} />
         </div>
-
-        {promotion.shortDescription && (
-          <p className={styles.lead}>{promotion.shortDescription}</p>
-        )}
-
-        {mainPartner && <PromoMainPartner offer={mainPartner} />}
-
-        <PromoOffersBlock offers={gridOffers} />
-
-        <PromoProgram promotion={promotion} />
-
-        {hasCoords && (
-          <section className={styles.mapSection}>
-            <h2 className={styles.sectionTitle}>Как добраться</h2>
-            <YandexMapPlace
-              latitude={promotion.latitude}
-              longitude={promotion.longitude}
-              title={promotion.title}
-              location={promotion.location}
-              image={promotion.image}
-            />
-          </section>
-        )}
-
-        <PromoGallery images={promotion.images || []} stub={promotion.galleryStub} />
       </CenterBlock>
     </main>
   )
