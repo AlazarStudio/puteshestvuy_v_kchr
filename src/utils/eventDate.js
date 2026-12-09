@@ -44,6 +44,32 @@ export function formatEventDate(startAt, endAt) {
   return `${start.getDate()} ${MONTHS[start.getMonth()]} ${start.getFullYear()} — ${end.getDate()} ${MONTHS[end.getMonth()]} ${end.getFullYear()}`
 }
 
+/** Время «09:00–16:00» из двух моментов; полночь считается «время не указано» */
+function timeRange(start, end) {
+  const from = timePart(start)
+  const to = end && !Number.isNaN(end.getTime()) ? timePart(end) : ''
+  if (from && to) return `${from}–${to}`
+  return from || to
+}
+
+/**
+ * «Локация и время» предложения партнёра: «19 — 20 декабря · 09:00–16:00 · Домбай».
+ * Если новых полей нет, показывается старая свободная строка schedule.
+ * Место действия не дублируется, когда совпадает с адресом партнёра.
+ */
+export function formatOfferSchedule(offer, partnerLocation) {
+  if (!offer) return ''
+  const start = offer.scheduleStart ? new Date(offer.scheduleStart) : null
+  const end = offer.scheduleEnd ? new Date(offer.scheduleEnd) : null
+  const dateRange = start && !Number.isNaN(start.getTime()) ? formatEventDateShort(start, end) : ''
+  const times = start && !Number.isNaN(start.getTime()) ? timeRange(start, end) : ''
+  const place = offer.scheduleLocation && offer.scheduleLocation !== partnerLocation
+    ? offer.scheduleLocation
+    : ''
+  const parts = [dateRange, times, place].filter(Boolean)
+  return parts.length ? parts.join(' · ') : (offer.schedule || '')
+}
+
 /** Короткая дата для карточки: «12 июля» либо «12 — 14 июля» */
 export function formatEventDateShort(startAt, endAt) {
   if (!startAt) return ''

@@ -226,6 +226,18 @@ export const promotionsAPI = {
   delete: (id) => api.delete(`/admin/promotions/${id}`),
 };
 
+// Partner types API (справочник типов партнёров: админка и чипы публичной страницы)
+export const partnerTypesAPI = {
+  getAll: () => api.get('/admin/partner-types'),
+  create: (name) => api.post('/admin/partner-types', { name }),
+  update: (id, name) => api.patch(`/admin/partner-types/${id}`, { name }),
+  delete: (id) => api.delete(`/admin/partner-types/${id}`),
+};
+
+export const publicPartnerTypesAPI = {
+  getAll: () => api.get('/partner-types'),
+};
+
 // News API (public — для страницы «Новости и статьи»)
 export const publicNewsAPI = {
   getAll: (params) => api.get('/news', { params }),

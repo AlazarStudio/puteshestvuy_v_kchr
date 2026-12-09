@@ -123,7 +123,9 @@ export default function PromoDetail({ slug }) {
           {priceAndAge && <div className={styles.heroMeta}>{priceAndAge}</div>}
           <div className={styles.heroActions}>
             <a href="#offers" className={styles.heroBtn}>Смотреть акции</a>
-            <a href="#program" className={styles.heroLink}>Программа</a>
+            {promotion.event && (
+              <a href="#event" className={styles.heroLink}>Афиша мероприятия</a>
+            )}
           </div>
         </div>
       </section>

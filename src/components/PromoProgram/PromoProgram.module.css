@@ -10,12 +10,6 @@
   scroll-margin-top: 110px;
 }
 
-/* Без карточки события программа занимает всю ширину */
-.sectionSolo { grid-template-columns: 1fr; }
-
-/* Осталось только событие: колонка программы не рендерится, ширина карточки прежняя */
-.sectionEventOnly { grid-template-columns: 420px; }
-
 .eventCol {
   padding: 20px;
   border-radius: 20px;
@@ -43,23 +37,26 @@
 
 .subline { font-size: 17px; color: #64748b; }
 
-.list {
-  margin: 24px 0 0;
-  padding-left: 22px;
-  /* Tailwind-preflight сбрасывает list-style: без этого пункты программы идут без маркеров */
-  list-style: disc;
-  list-style-position: outside;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+.desc { margin: 16px 0 0; font-size: 17px; line-height: 1.55; color: #374151; }
+
+.desc p { margin: 0 0 12px; }
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 24px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  background: #156A60;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
 }
 
-.item { font-size: 18px; line-height: 1.5; color: #374151; }
-
-.item::marker { color: #156A60; }
+.link:hover { background: #115449; }
 
 @media (max-width: 1024px) {
   .section { grid-template-columns: 1fr; gap: 28px; padding: 22px; }
   .title { font-size: 26px; }
-  .item { font-size: 16px; }
+  .desc { font-size: 16px; }
 }

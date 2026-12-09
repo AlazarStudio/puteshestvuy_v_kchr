@@ -1,49 +1,31 @@
+import { Link } from 'react-router-dom'
 import EventBlock from '@/components/EventBlock/EventBlock'
+import RichTextContent from '@/components/RichTextContent/RichTextContent'
 import styles from './PromoProgram.module.css'
 
 /**
- * Афиша мероприятия по макету: слева существующая карточка события, справа программа.
- * Событие не обязательно: акция может идти без него, тогда остаётся только программа
+ * Афиша мероприятия по макету: слева карточка события, справа название и описание
+ * афиши с переходом на страницу события. Событие не обязательно: без него блока нет.
  */
 export default function PromoProgram({ promotion }) {
-  const items = promotion.programItems || []
   const event = promotion.event || null
-  const hasProgram = items.length > 0 || Boolean(promotion.programTitle)
-
-  if (!hasProgram && !event) return null
-
-  const subline = [promotion.location, promotion.price, promotion.ageLimit].filter(Boolean).join(' · ')
-
-  // Без события программа занимает всю ширину, без программы — не оставляем пустую колонку
-  const sectionClass = [
-    styles.section,
-    event ? '' : styles.sectionSolo,
-    event && !hasProgram ? styles.sectionEventOnly : '',
-  ].filter(Boolean).join(' ')
+  if (!event) return null
 
   return (
-    <section id="program" className={sectionClass}>
-      {event ? (
-        <div className={styles.eventCol}>
-          <EventBlock event={event} />
-        </div>
-      ) : null}
+    <section id="event" className={styles.section}>
+      <div className={styles.eventCol}>
+        <EventBlock event={event} />
+      </div>
 
-      {hasProgram && (
-        <div className={styles.programCol}>
-          <div className={styles.label}>Афиша мероприятия</div>
-          {/* Пункты без названия программы не должны оставаться без заголовка */}
-          <h2 className={styles.title}>{promotion.programTitle || 'Программа'}</h2>
-          {subline && <div className={styles.subline}>{subline}</div>}
-          {items.length > 0 && (
-            <ul className={styles.list}>
-              {items.map((item, i) => (
-                <li key={i} className={styles.item}>{item}</li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
+      <div className={styles.programCol}>
+        <div className={styles.label}>Афиша мероприятия</div>
+        <h2 className={styles.title}>{event.title}</h2>
+        {event.shortDescription && (
+          <RichTextContent html={event.shortDescription} className={styles.desc} />
+        )}
+        {event.category && <div className={styles.subline}>{event.category}</div>}
+        <Link to={'/events/' + event.slug} className={styles.link}>Перейти к афише</Link>
+      </div>
     </section>
   )
 }

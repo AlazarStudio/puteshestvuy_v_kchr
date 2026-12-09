@@ -1,11 +1,13 @@
 import AppImage from '@/components/ui/AppImage'
 import { partnerInitials } from '@/lib/partnerTypes'
+import { formatOfferSchedule } from '@/utils/eventDate'
 import styles from './PromoMainPartner.module.css'
 
 export default function PromoMainPartner({ offer }) {
   if (!offer || !offer.partner) return null
   const { partner } = offer
   const telHref = partner.phone ? 'tel:' + partner.phone.replace(/[^+0-9]/g, '') : null
+  const schedule = formatOfferSchedule(offer, partner.location)
 
   return (
     <section className={styles.card}>
@@ -26,7 +28,7 @@ export default function PromoMainPartner({ offer }) {
 
         <div className={styles.meta}>
           {partner.location && <span>{partner.location}</span>}
-          {offer.schedule && <span>{offer.schedule}</span>}
+          {schedule && <span>{schedule}</span>}
         </div>
 
         {offer.howToGet && (

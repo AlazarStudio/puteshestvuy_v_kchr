@@ -1,16 +1,34 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import PromoOfferCard from '@/components/PromoOfferCard/PromoOfferCard'
-import { PARTNER_TYPES } from '@/lib/partnerTypes'
+import { FALLBACK_PARTNER_TYPES } from '@/lib/partnerTypes'
+import { publicPartnerTypesAPI } from '@/lib/api'
 import styles from './PromoOffersBlock.module.css'
 
 /** «Все · N» + типы, которые реально встречаются в этой акции */
 export default function PromoOffersBlock({ offers = [] }) {
   const [active, setActive] = useState('')
+  // Порядок чипов — как в справочнике типов; при сбое остаётся встроенный список
+  const [typeOrder, setTypeOrder] = useState(FALLBACK_PARTNER_TYPES)
+
+  useEffect(() => {
+    let cancelled = false
+    publicPartnerTypesAPI
+      .getAll()
+      .then(({ data }) => {
+        if (cancelled) return
+        const names = (data?.items || []).map((item) => item.name).filter(Boolean)
+        if (names.length) setTypeOrder(names)
+      })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [])
 
   const types = useMemo(() => {
     const present = new Set(offers.map((o) => o.partnerType).filter(Boolean))
-    return PARTNER_TYPES.filter((t) => present.has(t))
-  }, [offers])
+    // Типы, которых нет в справочнике, не теряются: они встают в конец
+    const ordered = [...new Set([...typeOrder, ...present])]
+    return ordered.filter((type) => present.has(type))
+  }, [offers, typeOrder])
 
   // Страховка: выбранный тип мог исчезнуть из новой акции — тогда показываем всё
   const current = types.includes(active) ? active : ''

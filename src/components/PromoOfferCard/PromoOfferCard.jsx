@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import AppImage from '@/components/ui/AppImage'
 import { partnerInitials, partnerTypeColor } from '@/lib/partnerTypes'
+import { formatOfferSchedule } from '@/utils/eventDate'
 import styles from './PromoOfferCard.module.css'
 
 /** Одна карточка предложения: партнёр, скидка, условия, «как получить» и контакты */
@@ -8,6 +9,7 @@ export default function PromoOfferCard({ offer }) {
   if (!offer || !offer.partner) return null
   const { partner } = offer
   const telHref = partner.phone ? 'tel:' + partner.phone.replace(/[^+0-9]/g, '') : null
+  const schedule = formatOfferSchedule(offer, partner.location)
 
   return (
     <article className={styles.card}>
@@ -39,7 +41,7 @@ export default function PromoOfferCard({ offer }) {
             {partner.location}
           </div>
         )}
-        {offer.schedule && <div className={styles.metaRow}>{offer.schedule}</div>}
+        {schedule && <div className={styles.metaRow}>{schedule}</div>}
       </div>
 
       {offer.howToGet && (

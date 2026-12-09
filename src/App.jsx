@@ -49,6 +49,7 @@ const AdminEventsPage = lazy(() => import('@/app/admin/events/page'))
 const AdminEventEditPage = lazy(() => import('@/app/admin/events/[id]/page'))
 const AdminPromotionsPage = lazy(() => import('@/app/admin/promotions/page'))
 const AdminPromotionEditPage = lazy(() => import('@/app/admin/promotions/[id]/page'))
+const AdminPartnerTypesPage = lazy(() => import('@/app/admin/partner-types/page'))
 const AdminServicesPage = lazy(() => import('@/app/admin/services/page'))
 const AdminServiceEditPage = lazy(() => import('@/app/admin/services/[id]/page'))
 const AdminReviewsPage = lazy(() => import('@/app/admin/reviews/page'))
@@ -203,6 +204,7 @@ export default function App() {
           <Route path="events/:id" element={<AdminEventEditPage />} />
           <Route path="promotions" element={<AdminPromotionsPage />} />
           <Route path="promotions/:id" element={<AdminPromotionEditPage />} />
+          <Route path="partner-types" element={<AdminPartnerTypesPage />} />
           <Route path="services" element={<AdminServicesPage />} />
           <Route path="services/:id" element={<AdminServiceEditPage />} />
           <Route path="bookings" element={<AdminBookingsPage />} />

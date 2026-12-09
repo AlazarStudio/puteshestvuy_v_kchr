@@ -1,9 +1,11 @@
 import { useState, useEffect, useCallback, useContext, useMemo, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Upload, X, Eye, EyeOff, Pencil, MapPin, Map, Plus, Trash2 } from 'lucide-react';
+import { Upload, X, Eye, EyeOff, Pencil, MapPin, Map } from 'lucide-react';
 import RichTextEditor from '@/components/RichTextEditor';
 import YandexMapPicker from '@/components/YandexMapPicker';
 import { promotionsAPI, publicEventsAPI, mediaAPI, getImageUrl } from '@/lib/api';
+import { getOffersError, normalizeOfferMode } from '@/lib/promoOffers';
+import { toLocalInput, toIso } from '@/utils/datetimeLocal';
 import ConfirmModal from '../../components/ConfirmModal';
 import ImageCropModal from '../../components/ImageCropModal';
 import PromoOffersEditor from '../../components/PromoOffersEditor/PromoOffersEditor';
@@ -41,26 +43,15 @@ const IMAGE_ACTION_BTN_STYLE = {
   gap: 6,
 };
 
-/** ISO из API → строка для <input type="datetime-local"> в местном времени */
-function toLocalInput(iso) {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
-
-/** Строка из <input type="datetime-local"> → ISO для API */
-function toIso(localValue) {
-  if (!localValue) return null;
-  const d = new Date(localValue);
-  return Number.isNaN(d.getTime()) ? null : d.toISOString();
-}
-
 /** Оффер формы → тело запроса: без служебных mode/id, serviceId только для режима каталога */
 function offerToApi(offer) {
+  // Старая свободная строка schedule живёт, пока у оффера нет новых полей расписания
+  const hasNewSchedule = Boolean(offer.scheduleStart || offer.scheduleEnd || offer.scheduleLocation)
+  // Режим восстанавливается по serviceId: сырой оффер из API поля mode не несёт,
+  // и без этого сохранение формы обнуляло ссылку на услугу у всех партнёров из каталога
+  const { mode, serviceId } = normalizeOfferMode(offer)
   return {
-    serviceId: offer.mode === 'catalog' ? (offer.serviceId || null) : null,
+    serviceId: mode === 'catalog' ? (serviceId || null) : null,
     // Снапшот имени остаётся у оффера в любом режиме: услугу могут удалить
     partnerName: offer.partnerName || null,
     partnerIcon: offer.partnerIcon || null,
@@ -71,7 +62,10 @@ function offerToApi(offer) {
     partnerType: offer.partnerType || null,
     value: offer.value || null,
     offerText: offer.offerText || null,
-    schedule: offer.schedule || null,
+    scheduleStart: toIso(offer.scheduleStart),
+    scheduleEnd: toIso(offer.scheduleEnd),
+    scheduleLocation: offer.scheduleLocation || null,
+    schedule: hasNewSchedule ? null : (offer.schedule || null),
     howToGet: offer.howToGet || null,
     isMainPartner: !!offer.isMainPartner,
   };
@@ -88,8 +82,6 @@ const initialFormData = () => ({
   latitude: null,
   longitude: null,
   eventId: '',
-  programTitle: '',
-  programItems: [],
   images: [],
   galleryStub: DEFAULT_GALLERY_STUB,
   image: '',
@@ -111,8 +103,6 @@ function getFormSnapshot(data) {
     latitude: data.latitude ?? null,
     longitude: data.longitude ?? null,
     eventId: data.eventId ?? '',
-    programTitle: data.programTitle ?? '',
-    programItems: data.programItems ?? [],
     images: data.images ?? [],
     galleryStub: data.galleryStub ?? '',
     image: data.image ?? '',
@@ -130,7 +120,9 @@ function getFormSnapshot(data) {
       partnerType: offer.partnerType ?? '',
       value: offer.value ?? '',
       offerText: offer.offerText ?? '',
-      schedule: offer.schedule ?? '',
+      scheduleStart: offer.scheduleStart ?? '',
+      scheduleEnd: offer.scheduleEnd ?? '',
+      scheduleLocation: offer.scheduleLocation ?? '',
       howToGet: offer.howToGet ?? '',
       isMainPartner: !!offer.isMainPartner,
     })),
@@ -139,27 +131,6 @@ function getFormSnapshot(data) {
 
 function formSnapshotsEqual(a, b) {
   return JSON.stringify(getFormSnapshot(a)) === JSON.stringify(getFormSnapshot(b));
-}
-
-/** Оффер из API не несёт mode: режим восстанавливается по serviceId */
-function normalizeOfferMode(offer) {
-  return { ...offer, mode: offer.mode ?? (offer.serviceId ? 'catalog' : 'manual') };
-}
-
-/** Клиентская проверка предложений: пустая карточка партнёра не должна попасть на сайт */
-function getOffersError(offers) {
-  const list = (offers || []).map(normalizeOfferMode);
-  for (let index = 0; index < list.length; index += 1) {
-    const offer = list[index];
-    const label = `Предложение №${index + 1}`;
-    if (offer.mode === 'catalog') {
-      if (!String(offer.serviceId || '').trim()) return `${label}: выберите услугу из каталога`;
-    } else {
-      if (!String(offer.partnerName || '').trim()) return `${label}: укажите название партнёра`;
-      if (!String(offer.value || '').trim()) return `${label}: укажите скидку или акцию`;
-    }
-  }
-  return '';
 }
 
 export default function AdminPromotionEditPage() {
@@ -177,21 +148,25 @@ export default function AdminPromotionEditPage() {
   // Счётчик активных загрузок: пока он > 0, сохранение недоступно, иначе файлы потеряются
   const [uploadingCount, setUploadingCount] = useState(0);
   const [error, setError] = useState('');
+  // Подсветка незаполненных полей партнёров: включается после неудачной попытки сохранить
+  const [showOfferErrors, setShowOfferErrors] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const [leaveModalOpen, setLeaveModalOpen] = useState(false);
   const [crop, setCrop] = useState(null);
   const [mapVisible, setMapVisible] = useState(true);
   const [determineLocationTrigger, setDetermineLocationTrigger] = useState(0);
-  const savedFormDataRef = useRef(null);
+  // Снапшот сохранённой формы — в состоянии, а не в ref: ref не меняет зависимости
+  // useMemo, и после сохранения кнопка оставалась «Сохранить изменения»
+  const [savedFormData, setSavedFormData] = useState(null);
   const imageUploadRef = useRef(null);
   const cardImageUploadRef = useRef(null);
   const galleryUploadRef = useRef(null);
 
   const isDirty = useMemo(() => {
     if (isNew) return false;
-    if (!savedFormDataRef.current) return false;
-    return !formSnapshotsEqual(formData, savedFormDataRef.current);
-  }, [isNew, formData]);
+    if (!savedFormData) return false;
+    return !formSnapshotsEqual(formData, savedFormData);
+  }, [isNew, formData, savedFormData]);
 
   const isUploading = uploadingCount > 0;
 
@@ -226,18 +201,17 @@ export default function AdminPromotionEditPage() {
         latitude: data.latitude ?? null,
         longitude: data.longitude ?? null,
         eventId: data.eventId ?? '',
-        programTitle: data.programTitle ?? '',
-        programItems: Array.isArray(data.programItems) ? data.programItems : [],
         images: Array.isArray(data.images) ? data.images : [],
         // Пустое поле в БД → дефолтная заглушка, иначе публичная страница рендерит пустой блок
         galleryStub: data.galleryStub || DEFAULT_GALLERY_STUB,
         image: data.image ?? '',
         cardImage: data.cardImage ?? '',
         isActive: Boolean(data.isActive),
-        offers: Array.isArray(data.offers) ? data.offers : [],
+        // Офферы сразу с восстановленным режимом: форма не должна терять serviceId
+        offers: Array.isArray(data.offers) ? data.offers.map(normalizeOfferMode) : [],
       };
       setFormData(next);
-      savedFormDataRef.current = next;
+      setSavedFormData(next);
       setBreadcrumbLabel?.(data.title || 'Акция');
     } catch (err) {
       console.error('Ошибка загрузки акции:', err);
@@ -290,6 +264,7 @@ export default function AdminPromotionEditPage() {
     const offersError = getOffersError(formData.offers);
     if (offersError) {
       setError(offersError);
+      setShowOfferErrors(true);
       return;
     }
 
@@ -307,8 +282,6 @@ export default function AdminPromotionEditPage() {
       latitude: formData.latitude != null ? Number(formData.latitude) : null,
       longitude: formData.longitude != null ? Number(formData.longitude) : null,
       eventId: formData.eventId || null,
-      programTitle: formData.programTitle || null,
-      programItems: (formData.programItems || []).map((item) => String(item).trim()).filter(Boolean),
       images: (formData.images || []).filter(Boolean),
       galleryStub: formData.galleryStub || null,
       image: formData.image || null,
@@ -320,7 +293,7 @@ export default function AdminPromotionEditPage() {
     try {
       if (isNew) {
         const res = await promotionsAPI.create(payload);
-        savedFormDataRef.current = formData;
+        setSavedFormData(formData);
         setShowToast(true);
         setTimeout(() => setShowToast(false), TOAST_DURATION_MS);
         if (res.data?.id) {
@@ -330,7 +303,7 @@ export default function AdminPromotionEditPage() {
         }
       } else {
         await promotionsAPI.update(params.id, payload);
-        savedFormDataRef.current = formData;
+        setSavedFormData(formData);
         setShowToast(true);
         setTimeout(() => setShowToast(false), TOAST_DURATION_MS);
       }
@@ -510,21 +483,6 @@ export default function AdminPromotionEditPage() {
 
   const removeGalleryImage = (index) => {
     setFormData((prev) => ({ ...prev, images: prev.images.filter((_, i) => i !== index) }));
-  };
-
-  const updateProgramItem = (index, value) => {
-    setFormData((prev) => ({
-      ...prev,
-      programItems: prev.programItems.map((item, i) => (i === index ? value : item)),
-    }));
-  };
-
-  const removeProgramItem = (index) => {
-    setFormData((prev) => ({ ...prev, programItems: prev.programItems.filter((_, i) => i !== index) }));
-  };
-
-  const addProgramItem = () => {
-    setFormData((prev) => ({ ...prev, programItems: [...prev.programItems, ''] }));
   };
 
   if (isLoading) {
@@ -851,54 +809,13 @@ export default function AdminPromotionEditPage() {
         </div>
 
         <div className={styles.formGroup}>
-          <label className={styles.formLabel}>Программа</label>
-          <input
-            type="text"
-            name="programTitle"
-            value={formData.programTitle || ''}
-            onChange={handleChange}
-            className={styles.formInput}
-            placeholder="Название программы, например «Программа дня»"
-          />
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 12 }}>
-            {formData.programItems.map((item, index) => (
-              <div key={index} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <input
-                  type="text"
-                  value={item}
-                  onChange={(e) => updateProgramItem(index, e.target.value)}
-                  className={styles.formInput}
-                  placeholder={`Пункт ${index + 1}`}
-                />
-                <button
-                  type="button"
-                  onClick={() => removeProgramItem(index)}
-                  className={styles.deleteBtn}
-                  title="Удалить пункт"
-                  aria-label={`Удалить пункт ${index + 1}`}
-                >
-                  <Trash2 size={16} />
-                </button>
-              </div>
-            ))}
-            {formData.programItems.length === 0 && (
-              <p className={styles.imageHint}>Пунктов пока нет — добавьте первый</p>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={addProgramItem}
-            className={styles.editBtn}
-            style={{ marginTop: 12, display: 'inline-flex', alignItems: 'center', gap: 8 }}
-          >
-            <Plus size={16} /> Добавить пункт
-          </button>
-        </div>
-
-        <div className={styles.formGroup}>
           <PromoOffersEditor
             offers={formData.offers}
-            onChange={(offers) => set({ offers })}
+            onChange={(offers) => { setShowOfferErrors(false); set({ offers }); }}
+            forceShowErrors={showOfferErrors}
+            defaultScheduleStart={formData.startAt}
+            defaultScheduleEnd={formData.endAt}
+            defaultScheduleLocation={formData.location}
           />
         </div>
       </form>

@@ -1,8 +1,9 @@
 /**
- * Типы партнёров акции. Одна константа на чипы публичной страницы, select в админке
- * и цвет плашки — по образцу src/lib/eventCategories.js.
+ * Типы партнёров акции. Справочник хранится в БД (/api/partner-types, админка
+ * /admin/partner-types), список ниже — запасной: чипы на сайте не должны исчезнуть,
+ * если запрос справочника не прошёл.
  */
-export const PARTNER_TYPES = ['Еда', 'Прокат', 'Отели', 'Впечатления']
+export const FALLBACK_PARTNER_TYPES = ['Еда', 'Прокат', 'Отели', 'Впечатления']
 
 /** Категория услуги из каталога → тип партнёра. АЗС и ТИЦ не мэпятся: там тип ставят вручную */
 const CATEGORY_TO_TYPE = {
@@ -22,7 +23,18 @@ const PARTNER_TYPE_COLORS = {
   'Впечатления': '#f1e6f3',
 }
 
-export const partnerTypeColor = (type) => PARTNER_TYPE_COLORS[type] || '#eef2f6'
+/** Добавленные в справочнике типы получают цвет из этого набора по хешу названия */
+const EXTRA_TYPE_COLORS = [
+  '#fdf2d9', '#e0f0f2', '#efe6dc', '#e7e4f6', '#fbe6ef', '#e3f0e6', '#eae8f2',
+]
+
+export const partnerTypeColor = (type) => {
+  if (!type) return '#eef2f6'
+  if (PARTNER_TYPE_COLORS[type]) return PARTNER_TYPE_COLORS[type]
+  let hash = 0
+  for (const char of String(type)) hash = (hash * 31 + char.codePointAt(0)) % 9973
+  return EXTRA_TYPE_COLORS[hash % EXTRA_TYPE_COLORS.length]
+}
 
 /** Инициалы для плашки, когда логотипа нет: «Первый след» → «ПС» */
 export const partnerInitials = (name) => {
