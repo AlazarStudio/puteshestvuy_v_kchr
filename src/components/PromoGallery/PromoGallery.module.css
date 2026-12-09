@@ -5,8 +5,31 @@
   border-radius: 25px;
 }
 
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.bankLink {
+  display: inline-flex;
+  align-items: center;
+  padding: 12px 20px;
+  border: 1px solid #156A60;
+  border-radius: 12px;
+  color: #156A60;
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.bankLink:hover { background: #156A60; color: #fff; }
+
 .title {
-  margin: 0 0 22px;
+  margin: 0;
   font-size: 34px;
   font-weight: 800;
   color: #0f172a;

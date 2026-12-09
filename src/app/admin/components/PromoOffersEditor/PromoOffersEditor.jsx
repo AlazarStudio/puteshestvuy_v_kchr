@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowUp, ArrowDown, Trash2, Plus, Upload, Check } from 'lucide-react';
 import { servicesAPI, mediaAPI, partnerTypesAPI, getImageUrl } from '@/lib/api';
-import { FALLBACK_PARTNER_TYPES, partnerTypeByCategory, partnerInitials } from '@/lib/partnerTypes';
+import { FALLBACK_PARTNER_TYPES, partnerTypeByCategory, partnerInitials, partnerTypeColor } from '@/lib/partnerTypes';
 import { offerErrors } from '@/lib/promoOffers';
 import { formatRuPhone } from '@/utils/contactFields';
 import ImageCropModal from '../ImageCropModal';
@@ -23,6 +23,9 @@ const emptyOffer = (defaults = {}) => ({
   partnerType: defaults.partnerType || '',
   value: '',
   offerText: '',
+  badge: '',
+  cardColor: '',
+  badgeColor: '',
   scheduleStart: defaults.scheduleStart || '',
   scheduleEnd: defaults.scheduleEnd || '',
   scheduleLocation: defaults.scheduleLocation || '',
@@ -390,7 +393,36 @@ export default function PromoOffersEditor({
                 <div className={styles.previewName}>{service.title}</div>
                 <div className={styles.previewText}>{service.address || '—'}</div>
                 <div className={styles.previewHint}>
-                  Имя, логотип, локация и контакты берутся из карточки услуги
+                  Имя, локация и контакты берутся из карточки услуги
+                </div>
+              </div>
+            )}
+
+            {offer.mode === 'catalog' && (
+              <div className={styles.row}>
+                <div className={styles.field + ' ' + styles.full}>
+                  Изображение партнёра
+                  <div className={styles.iconRow}>
+                    {offer.partnerIcon
+                      ? <img src={getImageUrl(offer.partnerIcon)} alt="" className={styles.iconPreview} />
+                      : <span className={styles.initials}>{partnerInitials(offer.partnerName)}</span>}
+                    <label className={styles.uploadBtn}>
+                      <Upload size={16} /> Загрузить своё
+                      <input type="file" accept="image/*" hidden onChange={(e) => openCropForFile(e, index)} />
+                    </label>
+                    {offer.partnerIcon && (
+                      <button
+                        type="button"
+                        className={styles.smallBtnGhost}
+                        onClick={() => update(index, { partnerIcon: '' })}
+                      >
+                        Вернуть из услуги
+                      </button>
+                    )}
+                  </div>
+                  <span className={styles.rowHint}>
+                    Своё изображение показывается в этой акции вместо аватара услуги
+                  </span>
                 </div>
               </div>
             )}
@@ -461,6 +493,66 @@ export default function PromoOffersEditor({
                 </div>
               </>
             )}
+
+            {/* Плашка и свои цвета: плашка не связана с типом, цвет по умолчанию — по типу */}
+            <div className={styles.row}>
+              <label className={styles.field}>
+                Плашка
+                <input
+                  className={styles.input}
+                  value={offer.badge || ''}
+                  maxLength={40}
+                  placeholder="Ключевой партнёр"
+                  onChange={(e) => update(index, { badge: e.target.value })}
+                />
+              </label>
+              <div className={styles.field}>
+                Цвет плашки
+                <div className={styles.colorRow}>
+                  <input
+                    type="color"
+                    className={styles.colorInput}
+                    value={offer.badgeColor || partnerTypeColor(offer.partnerType)}
+                    onChange={(e) => update(index, { badgeColor: e.target.value })}
+                    aria-label="Цвет плашки"
+                  />
+                  {offer.badgeColor ? (
+                    <button
+                      type="button"
+                      className={styles.smallBtnGhost}
+                      onClick={() => update(index, { badgeColor: '' })}
+                    >
+                      Сбросить
+                    </button>
+                  ) : (
+                    <span className={styles.colorHint}>по типу партнёра</span>
+                  )}
+                </div>
+              </div>
+              <div className={styles.field}>
+                Цвет фона карточки
+                <div className={styles.colorRow}>
+                  <input
+                    type="color"
+                    className={styles.colorInput}
+                    value={offer.cardColor || '#ffffff'}
+                    onChange={(e) => update(index, { cardColor: e.target.value })}
+                    aria-label="Цвет фона карточки"
+                  />
+                  {offer.cardColor ? (
+                    <button
+                      type="button"
+                      className={styles.smallBtnGhost}
+                      onClick={() => update(index, { cardColor: '' })}
+                    >
+                      Сбросить
+                    </button>
+                  ) : (
+                    <span className={styles.colorHint}>белый</span>
+                  )}
+                </div>
+              </div>
+            </div>
 
             <div className={styles.row}>
               <label className={styles.field}>

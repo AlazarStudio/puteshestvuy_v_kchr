@@ -21,7 +21,8 @@
   overflow: hidden;
 }
 
-.logo { width: 100%; height: var(--logo-size); object-fit: contain; }
+/* Картинка под квадрат: contain оставлял пустые полосы по краям */
+.logo { width: 100%; height: var(--logo-size); object-fit: cover; }
 
 .initials {
   font-size: 64px;

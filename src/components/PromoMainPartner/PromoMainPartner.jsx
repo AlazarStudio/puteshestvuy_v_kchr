@@ -8,6 +8,8 @@ export default function PromoMainPartner({ offer }) {
   const { partner } = offer
   const telHref = partner.phone ? 'tel:' + partner.phone.replace(/[^+0-9]/g, '') : null
   const schedule = formatOfferSchedule(offer, partner.location)
+  // Плашка редактируемая; у генерального по умолчанию свой текст
+  const badge = String(offer.badge || '').trim() || 'Генеральный партнёр'
 
   return (
     <section className={styles.card}>
@@ -20,7 +22,7 @@ export default function PromoMainPartner({ offer }) {
       </div>
 
       <div className={styles.body}>
-        <div className={styles.label}>Генеральный партнёр</div>
+        <div className={styles.label}>{badge}</div>
         <h2 className={styles.name}>{partner.name}</h2>
 
         {offer.value && <div className={styles.value}>{offer.value}</div>}

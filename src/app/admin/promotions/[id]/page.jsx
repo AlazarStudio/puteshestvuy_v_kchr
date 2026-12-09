@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useContext, useMemo, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Upload, X, Eye, EyeOff, Pencil, MapPin, Map } from 'lucide-react';
+import { Upload, X, Eye, EyeOff, Pencil, MapPin, Map, Plus } from 'lucide-react';
 import RichTextEditor from '@/components/RichTextEditor';
 import YandexMapPicker from '@/components/YandexMapPicker';
 import { promotionsAPI, publicEventsAPI, mediaAPI, getImageUrl } from '@/lib/api';
@@ -62,6 +62,9 @@ function offerToApi(offer) {
     partnerType: offer.partnerType || null,
     value: offer.value || null,
     offerText: offer.offerText || null,
+    badge: offer.badge || null,
+    cardColor: offer.cardColor || null,
+    badgeColor: offer.badgeColor || null,
     scheduleStart: toIso(offer.scheduleStart),
     scheduleEnd: toIso(offer.scheduleEnd),
     scheduleLocation: offer.scheduleLocation || null,
@@ -82,8 +85,12 @@ const initialFormData = () => ({
   latitude: null,
   longitude: null,
   eventId: '',
+  heroStyle: 'split',
+  heroButtons: [],
   images: [],
   galleryStub: DEFAULT_GALLERY_STUB,
+  photoBankUrl: '',
+  photoBankLabel: '',
   image: '',
   cardImage: '',
   isActive: false,
@@ -103,8 +110,18 @@ function getFormSnapshot(data) {
     latitude: data.latitude ?? null,
     longitude: data.longitude ?? null,
     eventId: data.eventId ?? '',
+    heroStyle: data.heroStyle === 'wide' ? 'wide' : 'split',
+    heroButtons: Array.isArray(data.heroButtons)
+      ? data.heroButtons.map((button) => ({
+          text: button?.text ?? '',
+          href: button?.href ?? '',
+          variant: button?.variant === 'link' ? 'link' : 'primary',
+        }))
+      : [],
     images: data.images ?? [],
     galleryStub: data.galleryStub ?? '',
+    photoBankUrl: data.photoBankUrl ?? '',
+    photoBankLabel: data.photoBankLabel ?? '',
     image: data.image ?? '',
     cardImage: data.cardImage ?? '',
     isActive: !!data.isActive,
@@ -120,6 +137,9 @@ function getFormSnapshot(data) {
       partnerType: offer.partnerType ?? '',
       value: offer.value ?? '',
       offerText: offer.offerText ?? '',
+      badge: offer.badge ?? '',
+      cardColor: offer.cardColor ?? '',
+      badgeColor: offer.badgeColor ?? '',
       scheduleStart: offer.scheduleStart ?? '',
       scheduleEnd: offer.scheduleEnd ?? '',
       scheduleLocation: offer.scheduleLocation ?? '',
@@ -201,7 +221,17 @@ export default function AdminPromotionEditPage() {
         latitude: data.latitude ?? null,
         longitude: data.longitude ?? null,
         eventId: data.eventId ?? '',
+        heroStyle: data.heroStyle === 'wide' ? 'wide' : 'split',
+        heroButtons: Array.isArray(data.heroButtons)
+          ? data.heroButtons.map((button) => ({
+              text: button?.text ?? '',
+              href: button?.href ?? '',
+              variant: button?.variant === 'link' ? 'link' : 'primary',
+            }))
+          : [],
         images: Array.isArray(data.images) ? data.images : [],
+        photoBankUrl: data.photoBankUrl ?? '',
+        photoBankLabel: data.photoBankLabel ?? '',
         // Пустое поле в БД → дефолтная заглушка, иначе публичная страница рендерит пустой блок
         galleryStub: data.galleryStub || DEFAULT_GALLERY_STUB,
         image: data.image ?? '',
@@ -282,8 +312,18 @@ export default function AdminPromotionEditPage() {
       latitude: formData.latitude != null ? Number(formData.latitude) : null,
       longitude: formData.longitude != null ? Number(formData.longitude) : null,
       eventId: formData.eventId || null,
+      heroStyle: formData.heroStyle === 'wide' ? 'wide' : 'split',
+      heroButtons: (formData.heroButtons || [])
+        .map((button) => ({
+          text: String(button.text || '').trim(),
+          href: String(button.href || '').trim(),
+          variant: button.variant === 'link' ? 'link' : 'primary',
+        }))
+        .filter((button) => button.text && button.href),
       images: (formData.images || []).filter(Boolean),
       galleryStub: formData.galleryStub || null,
+      photoBankUrl: formData.photoBankUrl || null,
+      photoBankLabel: formData.photoBankLabel || null,
       image: formData.image || null,
       cardImage: formData.cardImage || null,
       isActive: Boolean(formData.isActive),
@@ -479,6 +519,23 @@ export default function AdminPromotionEditPage() {
     } finally {
       endUpload();
     }
+  };
+
+  const updateHeroButton = (index, patch) => {
+    setFormData((prev) => ({
+      ...prev,
+      heroButtons: prev.heroButtons.map((button, i) => (i === index ? { ...button, ...patch } : button)),
+    }));
+  };
+
+  const addHeroButton = () => {
+    setFormData((prev) => (prev.heroButtons.length >= 3
+      ? prev
+      : { ...prev, heroButtons: [...prev.heroButtons, { text: '', href: '', variant: 'primary' }] }));
+  };
+
+  const removeHeroButton = (index) => {
+    setFormData((prev) => ({ ...prev, heroButtons: prev.heroButtons.filter((_, i) => i !== index) }));
   };
 
   const removeGalleryImage = (index) => {
@@ -677,6 +734,108 @@ export default function AdminPromotionEditPage() {
             ))}
           </select>
           <p className={styles.imageHint}>Если акция идёт в рамках события афиши, выберите его здесь</p>
+        </div>
+
+        <div className={styles.formGroup}>
+          <label className={styles.formLabel}>Баннер страницы</label>
+          <p className={styles.imageHint} style={{ marginBottom: 12 }}>
+            «Картинка и панель» — обложка слева, текст справа. «На всю ширину» — как на главной:
+            фон во весь экран, заголовок и кнопки поверх.
+          </p>
+          <select
+            name="heroStyle"
+            value={formData.heroStyle}
+            onChange={handleChange}
+            className={styles.formSelect}
+          >
+            <option value="split">Картинка и панель</option>
+            <option value="wide">На всю ширину</option>
+          </select>
+        </div>
+
+        {formData.heroStyle === 'wide' && (
+          <div className={styles.formGroup}>
+            <label className={styles.formLabel}>Кнопки баннера</label>
+            <p className={styles.imageHint} style={{ marginBottom: 12 }}>
+              До трёх кнопок. Ссылка — якорь (#offers), путь сайта (/promo) или полный адрес.
+              Если кнопок нет, покажем «Смотреть акции» и «Афиша мероприятия».
+            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {formData.heroButtons.map((button, index) => (
+                <div key={index} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                  <input
+                    className={styles.formInput}
+                    style={{ flex: '1 1 200px' }}
+                    placeholder="Текст кнопки"
+                    value={button.text}
+                    onChange={(e) => updateHeroButton(index, { text: e.target.value })}
+                  />
+                  <input
+                    className={styles.formInput}
+                    style={{ flex: '1 1 220px' }}
+                    placeholder="#offers или https://"
+                    value={button.href}
+                    onChange={(e) => updateHeroButton(index, { href: e.target.value })}
+                  />
+                  <select
+                    className={styles.formSelect}
+                    style={{ flex: '0 0 150px' }}
+                    value={button.variant}
+                    onChange={(e) => updateHeroButton(index, { variant: e.target.value })}
+                  >
+                    <option value="primary">Основная</option>
+                    <option value="link">Текстовая</option>
+                  </select>
+                  <button
+                    type="button"
+                    className={styles.deleteBtn}
+                    onClick={() => removeHeroButton(index)}
+                    title="Удалить кнопку"
+                    aria-label={`Удалить кнопку ${index + 1}`}
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+              ))}
+              {formData.heroButtons.length === 0 && (
+                <p className={styles.imageHint}>Кнопок пока нет</p>
+              )}
+            </div>
+            {formData.heroButtons.length < 3 && (
+              <button
+                type="button"
+                onClick={addHeroButton}
+                className={styles.editBtn}
+                style={{ marginTop: 12, display: 'inline-flex', alignItems: 'center', gap: 8 }}
+              >
+                <Plus size={16} /> Добавить кнопку
+              </button>
+            )}
+          </div>
+        )}
+
+        <div className={styles.formGroup}>
+          <label className={styles.formLabel}>Фотобанк мероприятия</label>
+          <p className={styles.imageHint} style={{ marginBottom: 12 }}>
+            Ссылка на внешний фотобанк. В блоке «Фотогалерея» появится кнопка, сама галерея остаётся.
+          </p>
+          <input
+            type="url"
+            name="photoBankUrl"
+            value={formData.photoBankUrl}
+            onChange={handleChange}
+            className={styles.formInput}
+            placeholder="https://cloud.example.ru/event"
+          />
+          <input
+            type="text"
+            name="photoBankLabel"
+            value={formData.photoBankLabel}
+            onChange={handleChange}
+            className={styles.formInput}
+            style={{ marginTop: 12 }}
+            placeholder="Ссылка на фотобанк"
+          />
         </div>
 
         <div className={styles.formGroup}>

@@ -14,6 +14,22 @@ import { publicPromotionsAPI, getImageUrl } from '@/lib/api'
 import { formatEventDate } from '@/utils/eventDate'
 import styles from './PromoDetail.module.css'
 
+const isExternalLink = (href) => /^https?:\/\//i.test(href)
+
+/** Кнопка баннера: внешняя ссылка, якорь или внутренний маршрут */
+function HeroAction({ text, href, primary }) {
+  const className = primary ? styles.heroBtn : styles.heroLink
+  if (isExternalLink(href)) {
+    return (
+      <a href={href} className={className} target="_blank" rel="noopener noreferrer">{text}</a>
+    )
+  }
+  if (String(href).startsWith('#')) {
+    return <a href={href} className={className}>{text}</a>
+  }
+  return <Link to={href} className={className}>{text}</Link>
+}
+
 const BreadcrumbArrow = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
     <path d="M6 12L10 8L6 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -88,6 +104,17 @@ export default function PromoDetail({ slug }) {
   const hasCoords =
     promotion.latitude != null && promotion.longitude != null &&
     Number(promotion.latitude) && Number(promotion.longitude)
+  // Кнопки баннера задаются в админке; без них остаются стандартные
+  const configuredButtons = Array.isArray(promotion.heroButtons)
+    ? promotion.heroButtons.filter((button) => button?.text && button?.href)
+    : []
+  const heroButtons = configuredButtons.length
+    ? configuredButtons
+    : [
+        { text: 'Смотреть акции', href: '#offers', variant: 'primary' },
+        ...(promotion.event ? [{ text: 'Афиша мероприятия', href: '#event', variant: 'link' }] : []),
+      ]
+
   const seoDesc = truncate(
     promotion.shortDescription || [date, promotion.location].filter(Boolean).join(', ') || promotion.title,
     160
@@ -110,25 +137,64 @@ export default function PromoDetail({ slug }) {
         ]}
       />
 
-      {/* Без обложки hero — одна колонка на всю ширину, без пустой тёмной половины */}
-      <section className={promotion.image ? styles.hero : styles.hero + ' ' + styles.heroNoImage}>
-        {promotion.image && (
-          <div className={styles.heroImage}>
-            <AppImage src={promotion.image} alt={promotion.title} variant="cover" eager />
-          </div>
-        )}
-        <div className={styles.heroPanel}>
-          <h1 className={styles.heroTitle}>{promotion.title}</h1>
-          {date && <div className={styles.heroDate}>{date}</div>}
-          {priceAndAge && <div className={styles.heroMeta}>{priceAndAge}</div>}
-          <div className={styles.heroActions}>
-            <a href="#offers" className={styles.heroBtn}>Смотреть акции</a>
-            {promotion.event && (
-              <a href="#event" className={styles.heroLink}>Афиша мероприятия</a>
+      {promotion.heroStyle === 'wide' ? (
+        /* Широкий баннер: обложка фоном на всю ширину, текст и кнопки поверх */
+        <section className={styles.heroWide}>
+          {promotion.image && (
+            <AppImage
+              src={promotion.image}
+              alt={promotion.title}
+              variant="cover"
+              eager
+              className={styles.heroWideImage}
+            />
+          )}
+          <div className={styles.heroWideOverlay} />
+          <div className={styles.heroWideInner}>
+            <h1 className={styles.heroWideTitle}>{promotion.title}</h1>
+            {date && <div className={styles.heroDate}>{date}</div>}
+            {priceAndAge && <div className={styles.heroMeta}>{priceAndAge}</div>}
+            {heroButtons.length > 0 && (
+              <div className={styles.heroActions}>
+                {heroButtons.map((button, index) => (
+                  <HeroAction
+                    key={button.text + index}
+                    text={button.text}
+                    href={button.href}
+                    primary={(button.variant || 'primary') === 'primary'}
+                  />
+                ))}
+              </div>
             )}
           </div>
-        </div>
-      </section>
+        </section>
+      ) : (
+        /* Классический баннер: картинка слева, панель справа; без обложки — одна колонка */
+        <section className={promotion.image ? styles.hero : styles.hero + ' ' + styles.heroNoImage}>
+          {promotion.image && (
+            <div className={styles.heroImage}>
+              <AppImage src={promotion.image} alt={promotion.title} variant="cover" eager />
+            </div>
+          )}
+          <div className={styles.heroPanel}>
+            <h1 className={styles.heroTitle}>{promotion.title}</h1>
+            {date && <div className={styles.heroDate}>{date}</div>}
+            {priceAndAge && <div className={styles.heroMeta}>{priceAndAge}</div>}
+            {heroButtons.length > 0 && (
+              <div className={styles.heroActions}>
+                {heroButtons.map((button, index) => (
+                  <HeroAction
+                    key={button.text + index}
+                    text={button.text}
+                    href={button.href}
+                    primary={(button.variant || 'primary') === 'primary'}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       <CenterBlock>
         {/* Боковые отступы контента на мобильном: у CenterBlock их нет */}
@@ -164,7 +230,12 @@ export default function PromoDetail({ slug }) {
             </section>
           )}
 
-          <PromoGallery images={promotion.images || []} stub={promotion.galleryStub} />
+          <PromoGallery
+            images={promotion.images || []}
+            stub={promotion.galleryStub}
+            photoBankUrl={promotion.photoBankUrl}
+            photoBankLabel={promotion.photoBankLabel}
+          />
         </div>
       </CenterBlock>
     </main>

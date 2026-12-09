@@ -1,40 +1,50 @@
+/* Квадрат партнёра слева (≈38% ширины карточки), текст справа */
 .card {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+  gap: 22px;
+  padding: 24px;
   background: #fff;
   border: 1px solid #0000001A;
   border-radius: 25px;
+  align-items: start;
 }
 
-.head { display: flex; align-items: center; gap: 16px; }
+.media {
+  aspect-ratio: 1 / 1;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #eef2f6;
+}
 
-.headText { min-width: 0; }
+.image { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-.iconWrap {
+.initials {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 14px;
-  background: #eef2f6;
-  overflow: hidden;
-  flex-shrink: 0;
+  width: 100%;
+  height: 100%;
+  font-size: clamp(28px, 3vw, 44px);
+  font-weight: 800;
+  color: #0c4a6e;
 }
 
-.icon { width: 100%; height: 100%; object-fit: cover; }
+.body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 
-.initials { font-size: 20px; font-weight: 700; color: #0c4a6e; }
+.badge {
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+}
 
-.type { font-size: 14px; color: #64748b; }
-
-.name { font-size: 20px; font-weight: 700; color: #0f172a; }
+.name { font-size: 24px; line-height: 1.2; font-weight: 800; color: #0f172a; }
 
 .value {
   margin-top: 4px;
-  font-size: 48px;
+  font-size: 46px;
   line-height: 1;
   font-weight: 800;
   color: #0c4a6e;
@@ -85,8 +95,33 @@
 /* Специфичность 0,2,1 выше .contacts a — без !important */
 .contacts a.cardLink { color: #64748b; }
 
+/* Свой тёмный фон карточки: текст и разделители перекрашиваются под него */
+.cardDark .name,
+.cardDark .value,
+.cardDark .offerText,
+.cardDark .howToText,
+.cardDark .metaRow { color: #fff; }
+
+.cardDark .howToTitle { color: #d7f5ec; }
+
+.cardDark .meta,
+.cardDark .howTo,
+.cardDark .contacts { border-color: #ffffff40; }
+
+.cardDark .contacts a { color: #d7f5ec; }
+
+.cardDark .contacts a.cardLink { color: #e2e8f0; }
+
+.cardDark .metaRow img { filter: invert(1); opacity: 0.75; }
+
 @media (max-width: 767px) {
-  .card { padding: 18px; }
+  .card {
+    /* На узком экране квадрат уходит наверх и занимает половину ширины */
+    grid-template-columns: 1fr;
+    padding: 18px;
+    gap: 16px;
+  }
+  .media { width: 55%; }
   .value { font-size: 36px; }
-  .name { font-size: 17px; }
+  .name { font-size: 19px; }
 }
