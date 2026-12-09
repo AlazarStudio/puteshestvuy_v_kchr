@@ -397,34 +397,43 @@ export default function PromoOffersEditor({
               </div>
             )}
 
-            {offer.mode === 'catalog' && (
-              <div className={styles.row}>
-                <div className={styles.field + ' ' + styles.full}>
-                  Изображение партнёра
-                  <div className={styles.iconRow}>
-                    {offer.partnerIcon
-                      ? <img src={getImageUrl(offer.partnerIcon)} alt="" className={styles.iconPreview} />
-                      : <span className={styles.initials}>{partnerInitials(offer.partnerName)}</span>}
-                    <label className={styles.uploadBtn}>
-                      <Upload size={16} /> Загрузить своё
-                      <input type="file" accept="image/*" hidden onChange={(e) => openCropForFile(e, index)} />
-                    </label>
-                    {offer.partnerIcon && (
-                      <button
-                        type="button"
-                        className={styles.smallBtnGhost}
-                        onClick={() => update(index, { partnerIcon: '' })}
-                      >
-                        Вернуть из услуги
-                      </button>
-                    )}
+            {offer.mode === 'catalog' && (() => {
+              // Без своего изображения показываем то, что стоит в карточке услуги
+              const serviceAvatar = service?.data?.avatar || ''
+              const shownImage = offer.partnerIcon || serviceAvatar
+              return (
+                <div className={styles.row}>
+                  <div className={styles.field + ' ' + styles.full}>
+                    Изображение партнёра
+                    <div className={styles.iconRow}>
+                      {shownImage
+                        ? <img src={getImageUrl(shownImage)} alt="" className={styles.iconPreview} />
+                        : <span className={styles.initials}>{partnerInitials(offer.partnerName)}</span>}
+                      <label className={styles.uploadBtn}>
+                        <Upload size={16} /> Загрузить своё
+                        <input type="file" accept="image/*" hidden onChange={(e) => openCropForFile(e, index)} />
+                      </label>
+                      {offer.partnerIcon && (
+                        <button
+                          type="button"
+                          className={styles.smallBtnGhost}
+                          onClick={() => update(index, { partnerIcon: '' })}
+                        >
+                          Вернуть из услуги
+                        </button>
+                      )}
+                    </div>
+                    <span className={styles.rowHint}>
+                      {offer.partnerIcon
+                        ? 'Своё изображение показывается в этой акции вместо аватара услуги'
+                        : serviceAvatar
+                          ? 'Сейчас показывается аватар услуги из каталога'
+                          : 'У услуги нет изображения — можно загрузить своё'}
+                    </span>
                   </div>
-                  <span className={styles.rowHint}>
-                    Своё изображение показывается в этой акции вместо аватара услуги
-                  </span>
                 </div>
-              </div>
-            )}
+              )
+            })()}
 
             {offer.mode === 'manual' && (
               <>
