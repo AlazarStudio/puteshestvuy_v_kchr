@@ -765,9 +765,6 @@ export default function AdminPromotionEditPage() {
         {mapVisible && (
           <div className={styles.formGroup}>
             <label className={styles.formLabel}>Точка на карте</label>
-            <p className={styles.imageHint} style={{ marginBottom: 12 }}>
-              Карта ищет по тексту локации. Точку можно поставить вручную, а затем определить адрес кнопкой рядом с полем.
-            </p>
             <YandexMapPicker
               latitude={formData.latitude}
               longitude={formData.longitude}
@@ -811,14 +808,10 @@ export default function AdminPromotionEditPage() {
               <option key={e.id} value={e.id}>{e.title}</option>
             ))}
           </select>
-          <p className={styles.imageHint}>Если акция идёт в рамках события афиши, выберите его здесь</p>
         </div>
 
         <div className={styles.formGroup}>
           <label className={styles.formLabel}>Обложка</label>
-          <p className={styles.imageHint} style={{ marginBottom: 12 }}>
-            Отображается в шапке страницы акции. На карточке используется, если не загружено фото для карточки.
-          </p>
           <input
             ref={imageUploadRef}
             type="file"
@@ -890,9 +883,6 @@ export default function AdminPromotionEditPage() {
 
         <div className={styles.formGroup}>
           <label className={styles.formLabel}>Фотогалерея</label>
-          <p className={styles.imageHint} style={{ marginBottom: 12 }}>
-            Снимки с мероприятия. Загружаются сразу, без обрезки; порядок — как у выбранных файлов.
-          </p>
           <input
             ref={galleryUploadRef}
             type="file"
@@ -945,9 +935,6 @@ export default function AdminPromotionEditPage() {
 
         <div className={styles.formGroup}>
           <label className={styles.formLabel}>Фотобанк мероприятия</label>
-          <p className={styles.imageHint} style={{ marginBottom: 12 }}>
-            Ссылка на внешний фотобанк. В блоке «Фотогалерея» появится кнопка, сама галерея остаётся.
-          </p>
           <input
             type="url"
             name="photoBankUrl"
