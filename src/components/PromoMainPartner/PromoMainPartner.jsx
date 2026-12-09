@@ -1,6 +1,5 @@
 import AppImage from '@/components/ui/AppImage'
 import { partnerInitials } from '@/lib/partnerTypes'
-import { normalizeHex } from '@/lib/promoColors'
 import { formatOfferSchedule } from '@/utils/eventDate'
 import styles from './PromoMainPartner.module.css'
 
@@ -11,7 +10,6 @@ export default function PromoMainPartner({ offer }) {
   const schedule = formatOfferSchedule(offer, partner.location)
   // Плашка редактируемая; у генерального по умолчанию свой текст
   const badge = String(offer.badge || '').trim() || 'Генеральный партнёр'
-  const badgeColor = normalizeHex(offer.badgeColor)
 
   return (
     <section className={styles.card}>
@@ -24,7 +22,7 @@ export default function PromoMainPartner({ offer }) {
       </div>
 
       <div className={styles.body}>
-        <div className={styles.label} style={badgeColor ? { color: badgeColor } : undefined}>{badge}</div>
+        <div className={styles.label}>{badge}</div>
         <h2 className={styles.name}>{partner.name}</h2>
 
         {offer.value && <div className={styles.value}>{offer.value}</div>}

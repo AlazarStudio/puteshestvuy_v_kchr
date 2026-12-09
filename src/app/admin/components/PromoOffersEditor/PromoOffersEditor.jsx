@@ -25,7 +25,6 @@ const emptyOffer = (defaults = {}) => ({
   offerText: '',
   badge: '',
   cardColor: '',
-  badgeColor: '',
   scheduleStart: defaults.scheduleStart || '',
   scheduleEnd: defaults.scheduleEnd || '',
   scheduleLocation: defaults.scheduleLocation || '',
@@ -494,9 +493,9 @@ export default function PromoOffersEditor({
               </>
             )}
 
-            {/* Плашка и свои цвета: плашка не связана с типом, цвет по умолчанию — по типу */}
+            {/* Плашка не связана с типом; на сайте всегда в фирменном зелёном */}
             <div className={styles.row}>
-              <label className={styles.field}>
+              <label className={styles.field + ' ' + styles.wide}>
                 Плашка
                 <input
                   className={styles.input}
@@ -506,29 +505,6 @@ export default function PromoOffersEditor({
                   onChange={(e) => update(index, { badge: e.target.value })}
                 />
               </label>
-              <div className={styles.field}>
-                Цвет плашки
-                <div className={styles.colorRow}>
-                  <input
-                    type="color"
-                    className={styles.colorInput}
-                    value={offer.badgeColor || '#156a60'}
-                    onChange={(e) => update(index, { badgeColor: e.target.value })}
-                    aria-label="Цвет плашки"
-                  />
-                  {offer.badgeColor ? (
-                    <button
-                      type="button"
-                      className={styles.smallBtnGhost}
-                      onClick={() => update(index, { badgeColor: '' })}
-                    >
-                      Сбросить
-                    </button>
-                  ) : (
-                    <span className={styles.colorHint}>по умолчанию зелёный</span>
-                  )}
-                </div>
-              </div>
               <div className={styles.field}>
                 Цвет фона карточки
                 <div className={styles.colorRow}>

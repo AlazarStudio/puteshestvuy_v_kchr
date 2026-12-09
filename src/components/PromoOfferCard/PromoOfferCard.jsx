@@ -13,7 +13,6 @@ export default function PromoOfferCard({ offer }) {
   const schedule = formatOfferSchedule(offer, partner.location)
 
   const cardColor = normalizeHex(offer.cardColor)
-  const badgeColor = normalizeHex(offer.badgeColor)
   // Плашка — свой текст партнёра; тип показывается отдельной подписью и не конкурирует с ней
   const badgeText = String(offer.badge || '').trim()
   const placeholderBg = partnerTypeColor(offer.partnerType)
@@ -38,11 +37,7 @@ export default function PromoOfferCard({ offer }) {
 
       <div className={styles.body}>
         {/* Плашка в стиле «Генеральный партнёр»: подпись, а не цветная пилюля */}
-        {badgeText && (
-          <div className={styles.badge} style={badgeColor ? { color: badgeColor } : undefined}>
-            {badgeText}
-          </div>
-        )}
+        {badgeText && <div className={styles.badge}>{badgeText}</div>}
         {offer.partnerType && <div className={styles.type}>{offer.partnerType}</div>}
 
         <div className={styles.name}>{partner.name}</div>
