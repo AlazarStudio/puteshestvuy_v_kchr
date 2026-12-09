@@ -26,8 +26,9 @@
 .previewText { font-size: 13px; color: #64748b; }
 .previewHint { margin-top: 6px; font-size: 12px; color: #94a3b8; }
 .iconRow { display: flex; align-items: center; gap: 10px; }
-.iconPreview { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; }
-.initials { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: #eef2f6; font-weight: 700; color: #0c4a6e; }
+/* Превью изображения партнёра: на сайте картинка крупная, в админке не должна быть иконкой */
+.iconPreview { width: 96px; height: 96px; border-radius: 14px; object-fit: cover; }
+.initials { display: inline-flex; align-items: center; justify-content: center; width: 96px; height: 96px; border-radius: 14px; background: #eef2f6; font-weight: 700; font-size: 28px; color: #0c4a6e; }
 .uploadBtn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 1px solid #E5E7EB; border-radius: 10px; cursor: pointer; font-size: 13px; }
 .busy { font-size: 13px; color: #156A60; }
 .error { padding: 10px 12px; border: 1px solid #fecaca; border-radius: 10px; background: #fef2f2; font-size: 13px; color: #b91c1c; }
