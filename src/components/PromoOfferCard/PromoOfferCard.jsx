@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import AppImage from '@/components/ui/AppImage'
 import { partnerInitials, partnerTypeColor } from '@/lib/partnerTypes'
-import { contrastText, isDarkColor, normalizeHex } from '@/lib/promoColors'
+import { isDarkColor, normalizeHex } from '@/lib/promoColors'
 import { formatOfferSchedule } from '@/utils/eventDate'
 import styles from './PromoOfferCard.module.css'
 
@@ -13,9 +13,9 @@ export default function PromoOfferCard({ offer }) {
   const schedule = formatOfferSchedule(offer, partner.location)
 
   const cardColor = normalizeHex(offer.cardColor)
-  const badgeColor = normalizeHex(offer.badgeColor) || partnerTypeColor(offer.partnerType)
-  // Плашка — свой текст; если его нет, показываем тип партнёра
-  const badgeText = String(offer.badge || '').trim() || offer.partnerType
+  const badgeColor = normalizeHex(offer.badgeColor)
+  // Плашка — свой текст партнёра; тип показывается отдельной подписью и не конкурирует с ней
+  const badgeText = String(offer.badge || '').trim()
   const placeholderBg = partnerTypeColor(offer.partnerType)
 
   const cardClass = [
@@ -37,11 +37,13 @@ export default function PromoOfferCard({ offer }) {
       </div>
 
       <div className={styles.body}>
+        {/* Плашка в стиле «Генеральный партнёр»: подпись, а не цветная пилюля */}
         {badgeText && (
-          <div className={styles.badge} style={{ background: badgeColor, color: contrastText(badgeColor) }}>
+          <div className={styles.badge} style={badgeColor ? { color: badgeColor } : undefined}>
             {badgeText}
           </div>
         )}
+        {offer.partnerType && <div className={styles.type}>{offer.partnerType}</div>}
 
         <div className={styles.name}>{partner.name}</div>
 

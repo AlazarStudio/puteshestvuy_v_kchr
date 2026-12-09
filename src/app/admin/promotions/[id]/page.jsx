@@ -565,6 +565,84 @@ export default function AdminPromotionEditPage() {
         {error && <div style={ERROR_BOX_STYLE} role="alert">{error}</div>}
 
         <div className={styles.formGroup}>
+          <label className={styles.formLabel}>Баннер страницы</label>
+          <p className={styles.imageHint} style={{ marginBottom: 12 }}>
+            «Картинка и панель» — обложка слева, текст справа. «На всю ширину» — как на главной:
+            фон во весь экран, заголовок и кнопки поверх.
+          </p>
+          <select
+            name="heroStyle"
+            value={formData.heroStyle}
+            onChange={handleChange}
+            className={styles.formSelect}
+          >
+            <option value="split">Картинка и панель</option>
+            <option value="wide">На всю ширину</option>
+          </select>
+        </div>
+
+        {formData.heroStyle === 'wide' && (
+          <div className={styles.formGroup}>
+            <label className={styles.formLabel}>Кнопки баннера</label>
+            <p className={styles.imageHint} style={{ marginBottom: 12 }}>
+              До трёх кнопок. Ссылка — якорь (#offers), путь сайта (/promo) или полный адрес.
+              Если кнопок нет, покажем «Смотреть акции» и «Афиша мероприятия».
+            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {formData.heroButtons.map((button, index) => (
+                <div key={index} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                  <input
+                    className={styles.formInput}
+                    style={{ flex: '1 1 200px' }}
+                    placeholder="Текст кнопки"
+                    value={button.text}
+                    onChange={(e) => updateHeroButton(index, { text: e.target.value })}
+                  />
+                  <input
+                    className={styles.formInput}
+                    style={{ flex: '1 1 220px' }}
+                    placeholder="#offers или https://"
+                    value={button.href}
+                    onChange={(e) => updateHeroButton(index, { href: e.target.value })}
+                  />
+                  <select
+                    className={styles.formSelect}
+                    style={{ flex: '0 0 150px' }}
+                    value={button.variant}
+                    onChange={(e) => updateHeroButton(index, { variant: e.target.value })}
+                  >
+                    <option value="primary">Основная</option>
+                    <option value="link">Текстовая</option>
+                  </select>
+                  <button
+                    type="button"
+                    className={styles.deleteBtn}
+                    onClick={() => removeHeroButton(index)}
+                    title="Удалить кнопку"
+                    aria-label={`Удалить кнопку ${index + 1}`}
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+              ))}
+              {formData.heroButtons.length === 0 && (
+                <p className={styles.imageHint}>Кнопок пока нет</p>
+              )}
+            </div>
+            {formData.heroButtons.length < 3 && (
+              <button
+                type="button"
+                onClick={addHeroButton}
+                className={styles.editBtn}
+                style={{ marginTop: 12, display: 'inline-flex', alignItems: 'center', gap: 8 }}
+              >
+                <Plus size={16} /> Добавить кнопку
+              </button>
+            )}
+          </div>
+        )}
+
+        <div className={styles.formGroup}>
           <label className={styles.formLabel}>Название *</label>
           <input
             type="text"
@@ -737,108 +815,6 @@ export default function AdminPromotionEditPage() {
         </div>
 
         <div className={styles.formGroup}>
-          <label className={styles.formLabel}>Баннер страницы</label>
-          <p className={styles.imageHint} style={{ marginBottom: 12 }}>
-            «Картинка и панель» — обложка слева, текст справа. «На всю ширину» — как на главной:
-            фон во весь экран, заголовок и кнопки поверх.
-          </p>
-          <select
-            name="heroStyle"
-            value={formData.heroStyle}
-            onChange={handleChange}
-            className={styles.formSelect}
-          >
-            <option value="split">Картинка и панель</option>
-            <option value="wide">На всю ширину</option>
-          </select>
-        </div>
-
-        {formData.heroStyle === 'wide' && (
-          <div className={styles.formGroup}>
-            <label className={styles.formLabel}>Кнопки баннера</label>
-            <p className={styles.imageHint} style={{ marginBottom: 12 }}>
-              До трёх кнопок. Ссылка — якорь (#offers), путь сайта (/promo) или полный адрес.
-              Если кнопок нет, покажем «Смотреть акции» и «Афиша мероприятия».
-            </p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {formData.heroButtons.map((button, index) => (
-                <div key={index} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-                  <input
-                    className={styles.formInput}
-                    style={{ flex: '1 1 200px' }}
-                    placeholder="Текст кнопки"
-                    value={button.text}
-                    onChange={(e) => updateHeroButton(index, { text: e.target.value })}
-                  />
-                  <input
-                    className={styles.formInput}
-                    style={{ flex: '1 1 220px' }}
-                    placeholder="#offers или https://"
-                    value={button.href}
-                    onChange={(e) => updateHeroButton(index, { href: e.target.value })}
-                  />
-                  <select
-                    className={styles.formSelect}
-                    style={{ flex: '0 0 150px' }}
-                    value={button.variant}
-                    onChange={(e) => updateHeroButton(index, { variant: e.target.value })}
-                  >
-                    <option value="primary">Основная</option>
-                    <option value="link">Текстовая</option>
-                  </select>
-                  <button
-                    type="button"
-                    className={styles.deleteBtn}
-                    onClick={() => removeHeroButton(index)}
-                    title="Удалить кнопку"
-                    aria-label={`Удалить кнопку ${index + 1}`}
-                  >
-                    <X size={16} />
-                  </button>
-                </div>
-              ))}
-              {formData.heroButtons.length === 0 && (
-                <p className={styles.imageHint}>Кнопок пока нет</p>
-              )}
-            </div>
-            {formData.heroButtons.length < 3 && (
-              <button
-                type="button"
-                onClick={addHeroButton}
-                className={styles.editBtn}
-                style={{ marginTop: 12, display: 'inline-flex', alignItems: 'center', gap: 8 }}
-              >
-                <Plus size={16} /> Добавить кнопку
-              </button>
-            )}
-          </div>
-        )}
-
-        <div className={styles.formGroup}>
-          <label className={styles.formLabel}>Фотобанк мероприятия</label>
-          <p className={styles.imageHint} style={{ marginBottom: 12 }}>
-            Ссылка на внешний фотобанк. В блоке «Фотогалерея» появится кнопка, сама галерея остаётся.
-          </p>
-          <input
-            type="url"
-            name="photoBankUrl"
-            value={formData.photoBankUrl}
-            onChange={handleChange}
-            className={styles.formInput}
-            placeholder="https://cloud.example.ru/event"
-          />
-          <input
-            type="text"
-            name="photoBankLabel"
-            value={formData.photoBankLabel}
-            onChange={handleChange}
-            className={styles.formInput}
-            style={{ marginTop: 12 }}
-            placeholder="Ссылка на фотобанк"
-          />
-        </div>
-
-        <div className={styles.formGroup}>
           <label className={styles.formLabel}>Обложка</label>
           <p className={styles.imageHint} style={{ marginBottom: 12 }}>
             Отображается в шапке страницы акции. На карточке используется, если не загружено фото для карточки.
@@ -964,6 +940,30 @@ export default function AdminPromotionEditPage() {
             onChange={handleChange}
             className={styles.formInput}
             placeholder={DEFAULT_GALLERY_STUB}
+          />
+        </div>
+
+        <div className={styles.formGroup}>
+          <label className={styles.formLabel}>Фотобанк мероприятия</label>
+          <p className={styles.imageHint} style={{ marginBottom: 12 }}>
+            Ссылка на внешний фотобанк. В блоке «Фотогалерея» появится кнопка, сама галерея остаётся.
+          </p>
+          <input
+            type="url"
+            name="photoBankUrl"
+            value={formData.photoBankUrl}
+            onChange={handleChange}
+            className={styles.formInput}
+            placeholder="https://cloud.example.ru/event"
+          />
+          <input
+            type="text"
+            name="photoBankLabel"
+            value={formData.photoBankLabel}
+            onChange={handleChange}
+            className={styles.formInput}
+            style={{ marginTop: 12 }}
+            placeholder="Ссылка на фотобанк"
           />
         </div>
 

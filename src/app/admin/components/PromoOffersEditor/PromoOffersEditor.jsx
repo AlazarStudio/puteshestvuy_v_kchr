@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowUp, ArrowDown, Trash2, Plus, Upload, Check } from 'lucide-react';
 import { servicesAPI, mediaAPI, partnerTypesAPI, getImageUrl } from '@/lib/api';
-import { FALLBACK_PARTNER_TYPES, partnerTypeByCategory, partnerInitials, partnerTypeColor } from '@/lib/partnerTypes';
+import { FALLBACK_PARTNER_TYPES, partnerTypeByCategory, partnerInitials } from '@/lib/partnerTypes';
 import { offerErrors } from '@/lib/promoOffers';
 import { formatRuPhone } from '@/utils/contactFields';
 import ImageCropModal from '../ImageCropModal';
@@ -512,7 +512,7 @@ export default function PromoOffersEditor({
                   <input
                     type="color"
                     className={styles.colorInput}
-                    value={offer.badgeColor || partnerTypeColor(offer.partnerType)}
+                    value={offer.badgeColor || '#156a60'}
                     onChange={(e) => update(index, { badgeColor: e.target.value })}
                     aria-label="Цвет плашки"
                   />
@@ -525,7 +525,7 @@ export default function PromoOffersEditor({
                       Сбросить
                     </button>
                   ) : (
-                    <span className={styles.colorHint}>по типу партнёра</span>
+                    <span className={styles.colorHint}>по умолчанию зелёный</span>
                   )}
                 </div>
               </div>

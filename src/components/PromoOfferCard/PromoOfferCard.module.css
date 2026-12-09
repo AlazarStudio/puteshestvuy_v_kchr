@@ -32,13 +32,16 @@
 
 .body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 
+/* Плашка как у генерального партнёра в макете: капс, разрядка, зелёный */
 .badge {
-  align-self: flex-start;
-  padding: 4px 12px;
-  border-radius: 999px;
   font-size: 13px;
   font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #156A60;
 }
+
+.type { font-size: 14px; color: #64748b; }
 
 .name { font-size: 24px; line-height: 1.2; font-weight: 800; color: #0f172a; }
 
@@ -103,6 +106,10 @@
 .cardDark .metaRow { color: #fff; }
 
 .cardDark .howToTitle { color: #d7f5ec; }
+
+.cardDark .badge { color: #d7f5ec; }
+
+.cardDark .type { color: #cbd5e1; }
 
 .cardDark .meta,
 .cardDark .howTo,
