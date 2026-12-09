@@ -30,6 +30,13 @@ const emptyOffer = (defaults = {}) => ({
   isMainPartner: false,
 });
 
+/** Генеральный партнёр — всегда первым в списке админки, остальные в прежнем порядке */
+const mainPartnerFirst = (items) => {
+  const mainIndex = items.findIndex((o) => o.isMainPartner);
+  if (mainIndex <= 0) return items;
+  return [items[mainIndex], ...items.filter((_, i) => i !== mainIndex)];
+};
+
 /** Оффер из API → состояние формы: режим определяется наличием serviceId */
 const fromApi = (offer) => ({
   ...emptyOffer(),
@@ -97,7 +104,10 @@ export default function PromoOffersEditor({
 
   const servicesById = useMemo(() => new Map(services.map((s) => [s.id, s])), [services]);
 
-  const list = (offers || []).map((o) => (o.mode ? o : fromApi(o)));
+  // Генеральный партнёр закреплён сверху: он не участвует в ранжировании остальных
+  const list = mainPartnerFirst((offers || []).map((o) => (o.mode ? o : fromApi(o))));
+  /** Первый индекс, который можно двигать: сразу после генерального партнёра */
+  const rankedFrom = list[0]?.isMainPartner ? 1 : 0;
 
   // Тип, которого нет в справочнике (удалён или добавлен ранее), не должен теряться
   const typeOptions = useMemo(() => {
@@ -121,16 +131,18 @@ export default function PromoOffersEditor({
   };
 
   const move = (index, delta) => {
+    if (list[index]?.isMainPartner) return;
     const next = [...list];
     const target = index + delta;
-    if (target < 0 || target >= next.length) return;
+    if (target < rankedFrom || target >= next.length) return;
     [next[index], next[target]] = [next[target], next[index]];
     onChange(next);
   };
 
-  // Генеральный партнёр один: включение снимает флаг у остальных
+  // Генеральный партнёр один и стоит первым: включение снимает флаг у остальных
   const setMain = (index, checked) => {
-    onChange(list.map((o, i) => ({ ...o, isMainPartner: checked && i === index })));
+    const next = list.map((o, i) => ({ ...o, isMainPartner: checked && i === index }));
+    onChange(mainPartnerFirst(next));
   };
 
   const pickService = (index, serviceId) => {
@@ -240,12 +252,31 @@ export default function PromoOffersEditor({
                   />
                   Генеральный партнёр
                 </label>
-                <button type="button" className={styles.moveBtn} onClick={() => move(index, -1)} title="Выше" aria-label="Выше">
-                  <ArrowUp size={16} />
-                </button>
-                <button type="button" className={styles.moveBtn} onClick={() => move(index, 1)} title="Ниже" aria-label="Ниже">
-                  <ArrowDown size={16} />
-                </button>
+                {/* Генеральный партнёр закреплён сверху, поэтому стрелок у него нет */}
+                {!offer.isMainPartner && (
+                  <>
+                    <button
+                      type="button"
+                      className={styles.moveBtn}
+                      onClick={() => move(index, -1)}
+                      disabled={index <= rankedFrom}
+                      title="Выше"
+                      aria-label="Выше"
+                    >
+                      <ArrowUp size={16} />
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.moveBtn}
+                      onClick={() => move(index, 1)}
+                      disabled={index >= list.length - 1}
+                      title="Ниже"
+                      aria-label="Ниже"
+                    >
+                      <ArrowDown size={16} />
+                    </button>
+                  </>
+                )}
                 <button type="button" className={styles.deleteBtn} onClick={() => remove(index)} title="Удалить" aria-label="Удалить">
                   <Trash2 size={16} />
                 </button>
