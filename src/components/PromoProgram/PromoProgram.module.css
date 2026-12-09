@@ -1,33 +1,44 @@
+/* Карточка как у генерального партнёра: изображение слева во всю высоту, текст справа */
 .section {
   display: grid;
   grid-template-columns: 420px 1fr;
-  gap: 56px;
-  align-items: start;
+  gap: 0;
   margin-top: 72px;
-  padding: 44px;
   background: #fff;
   border-radius: 25px;
+  overflow: hidden;
   scroll-margin-top: 110px;
 }
 
-.eventCol {
-  padding: 20px;
-  border-radius: 20px;
+/* Без изображения карточка становится одноколоночной */
+.sectionNoImage { grid-template-columns: 1fr; }
+
+.imageWrap {
+  align-self: stretch;
+  min-height: 320px;
   background: #eef4f8;
+  overflow: hidden;
 }
 
-.programCol { padding-top: 8px; }
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.body { padding: 44px 44px 44px 32px; }
 
 .label {
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #156A60;
 }
 
 .title {
-  margin: 14px 0 12px;
+  margin: 10px 0 18px;
   font-size: 40px;
   line-height: 1.1;
   font-weight: 800;
@@ -35,28 +46,30 @@
   font-family: var(--font-montserrat);
 }
 
-.subline { font-size: 17px; color: #64748b; }
+.subline { margin-top: 12px; font-size: 17px; color: #64748b; }
 
-.desc { margin: 16px 0 0; font-size: 17px; line-height: 1.55; color: #374151; }
+.desc { margin: 0; font-size: 18px; line-height: 1.55; color: #374151; }
 
 .desc p { margin: 0 0 12px; }
 
 .link {
   display: inline-flex;
   align-items: center;
-  margin-top: 24px;
-  padding: 12px 20px;
+  margin-top: 26px;
+  padding: 14px 26px;
   border-radius: 12px;
   background: #156A60;
   color: #fff;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
 }
 
 .link:hover { background: #115449; }
 
 @media (max-width: 1024px) {
-  .section { grid-template-columns: 1fr; gap: 28px; padding: 22px; }
+  .section { grid-template-columns: 1fr; }
+  .imageWrap { min-height: 240px; }
+  .body { padding: 24px; }
   .title { font-size: 26px; }
   .desc { font-size: 16px; }
 }

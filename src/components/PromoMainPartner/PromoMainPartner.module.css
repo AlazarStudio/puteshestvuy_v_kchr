@@ -1,7 +1,7 @@
 /* Картинка прижата к левому, верхнему и нижнему краю: внешних отступов нет */
 .card {
   display: grid;
-  grid-template-columns: 320px 1fr;
+  grid-template-columns: 420px 1fr;
   gap: 0;
   margin-top: 40px;
   padding: 0;

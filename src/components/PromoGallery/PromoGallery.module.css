@@ -39,17 +39,12 @@
 .stub {
   display: flex;
   align-items: center;
-  min-height: 180px;
-  padding: 32px;
-  border-radius: 18px;
-  background: #eef4f8;
 }
 
 .stubText {
   font-size: 19px;
   line-height: 1.5;
   color: #374151;
-  max-width: 640px;
 }
 
 @media (max-width: 1024px) {
