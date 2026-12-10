@@ -116,8 +116,8 @@ export default function PromoHeroSection({
           <div className={styles.field}>
             <span className={styles.label}>Кнопки баннера</span>
             <p className={styles.note}>
-              До трёх кнопок, все одного вида. Адрес — якорь (#offers), путь сайта (/promo)
-              или полный. Без своих кнопок на сайте покажутся «Смотреть акции»
+              До трёх кнопок, все одного вида. Ссылка — путь сайта (/promo) или полный адрес.
+              Без своих кнопок на сайте покажутся «Смотреть акции»
               {hasEvent ? ' и «Афиша мероприятия»' : ''}.
             </p>
             <div className={styles.buttons}>
@@ -134,7 +134,7 @@ export default function PromoHeroSection({
                   />
                   <input
                     className={styles.input}
-                    placeholder="#offers или https://"
+                    placeholder="https://… или /promo"
                     value={button.href}
                     onChange={(e) => onButtonChange(index, { href: e.target.value })}
                   />
