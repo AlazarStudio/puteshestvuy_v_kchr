@@ -92,6 +92,12 @@ export default function AdminLayout() {
     setIsLoading(false);
   }, [user, authLoading, pathname, navigate]);
 
+  // Метка для глобальных стилей: в админке прячем плашку чата Jivo (см. index.css)
+  useEffect(() => {
+    document.body.classList.add('admin-route');
+    return () => document.body.classList.remove('admin-route');
+  }, []);
+
   // Загрузка счетчиков объектов
   useEffect(() => {
     if (!isAuthenticated) return;

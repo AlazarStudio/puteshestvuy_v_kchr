@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react'
+import { useLocation } from 'react-router-dom'
 import { loadService, isServiceLoaded, clearGoogleTranslateCookies, hasMetrika } from '@/lib/externalServices'
 
 const STORAGE_KEY = 'cookie_consent_v2'
@@ -58,17 +59,21 @@ export function CookieConsentProvider({ children }) {
   const [services, setServices] = useState(() => readStoredServices() || NONE)
   const [isDecided, setIsDecided] = useState(() => readStoredServices() !== null)
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
+  const { pathname } = useLocation()
+  // В админке внешние сервисы не подключаем: чат перекрывает интерфейс, Метрика там всё равно
+  // не считает хиты. Вернулись на сайт — эффект догоняет загрузку по тому же согласию.
+  const isAdminPath = pathname?.startsWith('/admin')
 
   useEffect(() => {
     localStorage.removeItem(LEGACY_STORAGE_KEY)
   }, [])
 
   useEffect(() => {
-    if (!isDecided) return
+    if (!isDecided || isAdminPath) return
     OPTIONAL_SERVICES.forEach(({ id }) => {
       if (services[id]) loadService(id)
     })
-  }, [isDecided, services])
+  }, [isDecided, services, isAdminPath])
 
   const save = useCallback((next) => {
     // Уже загруженный виджет со страницы не убрать — отзыв применяем перезагрузкой

@@ -47,6 +47,14 @@ body.loading {
   overflow: hidden;
 }
 
+/* В админке плашка онлайн-чата Jivo перекрывает кнопки в правом нижнем углу — прячем её.
+   Виджет рисует себя в <jdiv> (это его собственные теги), поэтому глушим их все.
+   Класс admin-route ставит AdminLayout, на сайте плашка остаётся на месте. */
+body.admin-route jdiv,
+body.admin-route #jivo-iframe-container {
+  display: none !important;
+}
+
 a {
   text-decoration: none;
 }
