@@ -81,7 +81,11 @@ export default function PromoHeroSection({
                     <X size={14} /> Удалить
                   </button>
                 )}
-                <p className={styles.note}>Пропорции 16:9, лучше от 1600×900.</p>
+                <p className={styles.note}>
+                  {isWide
+                    ? 'Обложка растягивается на всю ширину и обрезается по краям: главное держите в центре, лучше от 2400×900.'
+                    : 'Пропорции 16:9, лучше от 1600×900.'}
+                </p>
                 {uploading === 'cover' && <p className={styles.note}>Загрузка обложки…</p>}
               </div>
             </div>
@@ -108,7 +112,7 @@ export default function PromoHeroSection({
             </select>
             <p className={styles.note}>
               {isWide
-                ? 'Обложка фоном во весь экран, заголовок и кнопки поверх затемнения.'
+                ? 'Обложка на всю ширину, заголовок и кнопки — под ней, перед описанием.'
                 : 'Обложка слева, панель с заголовком и кнопками справа. Без обложки панель занимает всю ширину.'}
             </p>
           </div>
@@ -162,11 +166,12 @@ export default function PromoHeroSection({
           <span className={styles.previewLabel}>Превью на сайте</span>
           <div className={styles.frame}>
             {isWide ? (
-              <div className={styles.wide}>
-                {cover && <img className={styles.wideImage} src={getImageUrl(cover)} alt="" />}
-                <div className={styles.wideOverlay} />
-                <div className={styles.wideInner}>{heroBody}</div>
-              </div>
+              // В рамке — только обложка: на сайте текст стоит под баннером, а не поверх него
+              cover ? (
+                <img className={styles.wideImage} src={getImageUrl(cover)} alt="" />
+              ) : (
+                <div className={styles.wideEmpty}>Без обложки</div>
+              )
             ) : (
               <div className={styles.split}>
                 {cover ? (
@@ -178,7 +183,8 @@ export default function PromoHeroSection({
               </div>
             )}
           </div>
-          <p className={styles.note}>Широкий экран, 16:9. На телефоне панель встаёт под картинку.</p>
+          {isWide && <div className={styles.wideInfo}>{heroBody}</div>}
+          <p className={styles.note}>Так это будет выглядеть на сайте.</p>
         </div>
       </div>
     </section>

@@ -120,6 +120,8 @@ export default function PromoDetail({ slug }) {
   // оставался бы пустой абзац с отступом до блока партнёра
   const hasDescription = stripHtml(promotion.shortDescription || '').length > 0
 
+  const isWide = promotion.heroStyle === 'wide'
+
   const seoDesc = truncate(
     promotion.shortDescription || [date, promotion.location].filter(Boolean).join(', ') || promotion.title,
     160
@@ -142,37 +144,15 @@ export default function PromoDetail({ slug }) {
         ]}
       />
 
-      {promotion.heroStyle === 'wide' ? (
-        /* Широкий баннер: обложка фоном на всю ширину, текст и кнопки поверх */
-        <section className={styles.heroWide}>
-          {promotion.image && (
-            <AppImage
-              src={promotion.image}
-              alt={promotion.title}
-              variant="cover"
-              eager
-              className={styles.heroWideImage}
-            />
-          )}
-          <div className={styles.heroWideOverlay} />
-          <div className={styles.heroWideInner}>
-            <h1 className={styles.heroWideTitle}>{promotion.title}</h1>
-            {date && <div className={styles.heroDate}>{date}</div>}
-            {priceAndAge && <div className={styles.heroMeta}>{priceAndAge}</div>}
-            {heroButtons.length > 0 && (
-              <div className={styles.heroActions}>
-                {heroButtons.map((button, index) => (
-                  <HeroAction
-                    key={button.text + index}
-                    text={button.text}
-                    href={button.href}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
+      {/* Широкий баннер — только обложка на всю ширину; текст и кнопки переехали под неё.
+          Без обложки секцию не рендерим, чтобы не осталось пустой тёмной полосы */}
+      {isWide && promotion.image && (
+        <section className={styles.heroWideImageOnly}>
+          <AppImage src={promotion.image} alt={promotion.title} variant="cover" eager />
         </section>
-      ) : (
+      )}
+
+      {!isWide && (
         /* Классический баннер: картинка слева, панель справа; без обложки — одна колонка */
         <section className={promotion.image ? styles.hero : styles.hero + ' ' + styles.heroNoImage}>
           {promotion.image && (
@@ -201,7 +181,7 @@ export default function PromoDetail({ slug }) {
 
       <CenterBlock>
         {/* Боковые отступы контента на мобильном: у CenterBlock их нет */}
-        <div className={styles.content}>
+        <div className={isWide && !promotion.image ? styles.content + ' ' + styles.contentNoCover : styles.content}>
           <div className={styles.breadCrumbs}>
             <Link to="/">Главная</Link>
             <BreadcrumbArrow />
@@ -209,6 +189,26 @@ export default function PromoDetail({ slug }) {
             <BreadcrumbArrow />
             <span>{promotion.title}</span>
           </div>
+
+          {/* Широкий баннер: заголовок, даты, мета и кнопки идут под обложкой, перед описанием */}
+          {isWide && (
+            <div className={styles.heroInfo}>
+              <h1 className={styles.heroInfoTitle}>{promotion.title}</h1>
+              {date && <div className={styles.heroInfoDate}>{date}</div>}
+              {priceAndAge && <div className={styles.heroInfoMeta}>{priceAndAge}</div>}
+              {heroButtons.length > 0 && (
+                <div className={styles.heroActions}>
+                  {heroButtons.map((button, index) => (
+                    <HeroAction
+                      key={button.text + index}
+                      text={button.text}
+                      href={button.href}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Краткое описание редактируется в RichTextEditor — в БД лежит HTML, выводим через санитайзер */}
           {hasDescription && (

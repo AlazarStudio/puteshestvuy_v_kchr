@@ -266,11 +266,6 @@
   min-width: 0;
 }
 
-.wide {
-  position: relative;
-  height: 100%;
-}
-
 .wideImage {
   position: absolute;
   inset: 0;
@@ -280,22 +275,32 @@
   display: block;
 }
 
-.wideOverlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(4, 26, 38, 0.08) 0%, rgba(4, 26, 38, 0.55) 55%, rgba(4, 26, 38, 0.85) 100%);
+/* Широкая обложка без картинки: рамка остаётся, но без текста поверх */
+.wideEmpty {
+  composes: splitEmpty;
 }
 
-.wideInner {
-  position: relative;
+/* Текст широкого баннера: на сайте он тоже идёт под обложкой, на светлом фоне */
+.wideInfo {
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  gap: 8px;
-  height: 100%;
-  padding: 18px;
-  color: #fff;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 14px 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+  color: #0f172a;
   box-sizing: border-box;
+  min-width: 0;
+}
+
+.wideInfo .previewMeta {
+  color: #475569;
+}
+
+.wideInfo .previewTitleEmpty {
+  color: #94a3b8;
 }
 
 .previewTitle {

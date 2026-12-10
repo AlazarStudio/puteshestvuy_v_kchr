@@ -16,51 +16,19 @@
 /* Без обложки половина hero была бы пустой тёмной панелью — раскрываем на всю ширину */
 .heroNoImage { grid-template-columns: 1fr; }
 
-/* Широкий баннер: обложка на всю ширину, текст поверх затемнения */
-.heroWide {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
+/* Широкий баннер: только обложка на всю ширину — без текста и затемнения */
+.heroWideImageOnly {
   margin-top: 96px;
-  min-height: max(620px, calc(100vh - 96px));
+  height: 480px;
   overflow: hidden;
   background: #0c4a6e;
 }
 
-.heroWideImage {
-  position: absolute;
-  inset: 0;
+.heroWideImageOnly img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-}
-
-.heroWideOverlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, #041a2615 0%, #041a268c 55%, #041a26d9 100%);
-}
-
-.heroWideInner {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  width: 100%;
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: 72px 56px;
-  color: #fff;
-}
-
-.heroWideTitle {
-  margin: 0;
-  max-width: 900px;
-  font-size: 64px;
-  line-height: 1.05;
-  font-weight: 800;
-  font-family: var(--font-montserrat);
 }
 
 .heroImage { overflow: hidden; }
@@ -119,6 +87,9 @@
   box-sizing: border-box;
 }
 
+/* Широкая обложка не рендерится без картинки — контент надо увести из-под фиксированной шапки */
+.contentNoCover { margin-top: 96px; }
+
 .breadCrumbs {
   display: flex;
   align-items: center;
@@ -130,6 +101,36 @@
 
 .breadCrumbs a { color: inherit; text-decoration: none; }
 
+/* Широкий баннер: заголовок, даты, мета и кнопки под обложкой, перед описанием */
+.heroInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: 900px;
+  margin-top: 24px;
+}
+
+.heroInfoTitle {
+  margin: 0;
+  font-size: 36px;
+  line-height: 1.12;
+  font-weight: 800;
+  color: #0f172a;
+  font-family: var(--font-montserrat);
+}
+
+.heroInfoDate {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.heroInfoMeta {
+  font-size: 18px;
+  color: #475569;
+}
+
 .lead {
   margin: 18px 0 0;
   max-width: 900px;
@@ -137,11 +138,6 @@
   line-height: 1.6;
   color: #374151;
 }
-
-/* Абзацы вставленного HTML: глобальный сброс обнуляет margin, без этого текст слипается */
-.lead p { margin: 0 0 12px; }
-
-.lead p:last-child { margin-bottom: 0; }
 
 .sectionTitle {
   margin: 0 0 20px;
@@ -176,9 +172,13 @@
 @media (max-width: 1024px) {
   .hero,
   .heroNoImage { grid-template-columns: 1fr; min-height: 0; }
-  .heroWide { margin-top: 72px; min-height: max(460px, calc(100vh - 72px)); }
-  .heroWideInner { padding: 32px 24px 40px; gap: 14px; }
-  .heroWideTitle { font-size: 34px; }
+  .heroWideImageOnly { margin-top: 72px; height: 240px; }
+  .contentNoCover { margin-top: 72px; }
+  .heroInfo { margin-top: 20px; gap: 10px; }
+  .heroInfo .heroActions { margin-top: 6px; }
+  .heroInfoTitle { font-size: 26px; }
+  .heroInfoDate { font-size: 17px; }
+  .heroInfoMeta { font-size: 16px; }
   .heroActions { flex-wrap: wrap; gap: 18px; }
   .heroPanel { padding: 36px 24px 44px; gap: 16px; }
   .heroTitle { font-size: 34px; }
