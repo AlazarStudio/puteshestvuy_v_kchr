@@ -1496,6 +1496,16 @@
   background: rgba(37, 99, 235, 0.05);
 }
 
+/* Выбор файлов заблокирован (идёт загрузка): неактивное состояние как у disabled-кнопок */
+.imageUploadDisabled,
+.imageUploadDisabled:hover {
+  border-color: #e5e7eb;
+  background: #f3f4f6;
+  color: #9ca3af;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
 .imagePreview {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));

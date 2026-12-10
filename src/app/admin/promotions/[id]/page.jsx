@@ -5,6 +5,7 @@ import RichTextEditor from '@/components/RichTextEditor';
 import YandexMapPicker from '@/components/YandexMapPicker';
 import { promotionsAPI, publicEventsAPI, mediaAPI, getImageUrl } from '@/lib/api';
 import { getOffersError, normalizeOfferMode } from '@/lib/promoOffers';
+import { runUploadQueue } from '@/lib/uploadQueue';
 import { toLocalInput, toIso } from '@/utils/datetimeLocal';
 import ConfirmModal from '../../components/ConfirmModal';
 import ImageCropModal from '../../components/ImageCropModal';
@@ -165,6 +166,8 @@ export default function AdminPromotionEditPage() {
   const [uploading, setUploading] = useState('');
   // Счётчик активных загрузок: пока он > 0, сохранение недоступно, иначе файлы потеряются
   const [uploadingCount, setUploadingCount] = useState(0);
+  // Сколько файлов галереи уже ушло на сервер: { done, total } или null, если загрузки нет
+  const [galleryProgress, setGalleryProgress] = useState(null);
   const [error, setError] = useState('');
   // Подсветка незаполненных полей партнёров: включается после неудачной попытки сохранить
   const [showOfferErrors, setShowOfferErrors] = useState(false);
@@ -187,6 +190,8 @@ export default function AdminPromotionEditPage() {
   }, [isNew, formData, savedFormData]);
 
   const isUploading = uploadingCount > 0;
+  // Галерея грузится пулом файлов: повторный выбор запустил бы второй пул и затёр прогресс
+  const isGalleryBusy = uploading === 'gallery' || isUploading;
 
   const beginUpload = useCallback((target) => {
     setUploading(target);
@@ -480,39 +485,43 @@ export default function AdminPromotionEditPage() {
     }
   };
 
-  // Фотогалерея грузится сразу при выборе, без кропа
+  // Фотогалерея грузится сразу при выборе, без кропа.
+  // Файлы идут через очередь: не больше двух загрузок одновременно, иначе сервер
+  // (пул libuv на 4 потока) захлёбывается и в очередь встаёт даже логин.
   const handleGallerySelect = async (e) => {
     const files = Array.from(e.target.files || []);
     e.target.value = '';
     if (files.length === 0) return;
+    // Диалог выбора могли открыть до начала загрузки — второй пул не запускаем
+    if (isUploading) return;
     beginUpload('gallery');
     setError('');
-    const urls = [];
-    const failed = [];
+    setGalleryProgress({ done: 0, total: files.length });
     try {
-      for (const file of files) {
-        // Сбой одного файла не должен терять уже загруженные: ошибки копим отдельно
+      // Сбой одного файла не должен терять уже загруженные: ошибку ловим в worker
+      const urls = await runUploadQueue(files, async (file) => {
         try {
           const fd = new FormData();
           fd.append('file', file);
           const { data } = await mediaAPI.upload(fd);
-          if (data?.url) {
-            urls.push(data.url);
-          } else {
-            failed.push(file.name);
-          }
+          return data?.url || null;
         } catch (err) {
           console.error('Ошибка загрузки фотографии:', file.name, err);
-          failed.push(file.name);
+          return null;
         }
-      }
-      if (urls.length) {
-        setFormData((prev) => ({ ...prev, images: [...prev.images, ...urls] }));
+      }, {
+        onProgress: (done, total) => setGalleryProgress({ done, total }),
+      });
+      const uploadedUrls = urls.filter(Boolean);
+      const failed = files.filter((_, index) => !urls[index]).map((file) => file.name);
+      if (uploadedUrls.length) {
+        setFormData((prev) => ({ ...prev, images: [...prev.images, ...uploadedUrls] }));
       }
       if (failed.length) {
         setError(`Не удалось загрузить фотографии: ${failed.join(', ')}`);
       }
     } finally {
+      setGalleryProgress(null);
       endUpload();
     }
   };
@@ -794,6 +803,7 @@ export default function AdminPromotionEditPage() {
             accept="image/*"
             multiple
             onChange={handleGallerySelect}
+            disabled={isGalleryBusy}
             style={{ display: 'none' }}
             id="promotionGalleryUpload"
           />
@@ -815,12 +825,18 @@ export default function AdminPromotionEditPage() {
               ))}
             </div>
           )}
-          <div className={styles.imageUpload}>
-            <label htmlFor="promotionGalleryUpload" style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'center' }}>
+          <div className={isGalleryBusy ? `${styles.imageUpload} ${styles.imageUploadDisabled}` : styles.imageUpload}>
+            <label htmlFor="promotionGalleryUpload" style={{ cursor: isGalleryBusy ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'center' }}>
               <Upload size={20} /> Добавить фотографии
             </label>
           </div>
-          {uploading === 'gallery' && <p className={styles.imageHint}>Загрузка фотографий...</p>}
+          {uploading === 'gallery' && (
+            <p className={styles.imageHint}>
+              {galleryProgress
+                ? `Загрузка фотографий: ${galleryProgress.done} из ${galleryProgress.total}...`
+                : 'Загрузка фотографий...'}
+            </p>
+          )}
         </div>
 
         <div className={styles.formGroup}>
