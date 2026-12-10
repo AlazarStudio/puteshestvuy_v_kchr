@@ -8,8 +8,9 @@ import PromoMainPartner from '@/components/PromoMainPartner/PromoMainPartner'
 import PromoOffersBlock from '@/components/PromoOffersBlock/PromoOffersBlock'
 import PromoProgram from '@/components/PromoProgram/PromoProgram'
 import PromoGallery from '@/components/PromoGallery/PromoGallery'
+import RichTextContent from '@/components/RichTextContent/RichTextContent'
 import { breadcrumbList } from '@/lib/seo/schema'
-import { absoluteUrl, truncate } from '@/lib/seo/config'
+import { absoluteUrl, stripHtml, truncate } from '@/lib/seo/config'
 import { publicPromotionsAPI, getImageUrl } from '@/lib/api'
 import { formatEventDate } from '@/utils/eventDate'
 import styles from './PromoDetail.module.css'
@@ -115,6 +116,10 @@ export default function PromoDetail({ slug }) {
         ...(promotion.event ? [{ text: 'Афиша мероприятия', href: '#event' }] : []),
       ]
 
+  // Quill сохраняет пустую правку как «<p><br></p>» — без проверки на пустой HTML
+  // оставался бы пустой абзац с отступом до блока партнёра
+  const hasDescription = stripHtml(promotion.shortDescription || '').length > 0
+
   const seoDesc = truncate(
     promotion.shortDescription || [date, promotion.location].filter(Boolean).join(', ') || promotion.title,
     160
@@ -205,8 +210,9 @@ export default function PromoDetail({ slug }) {
             <span>{promotion.title}</span>
           </div>
 
-          {promotion.shortDescription && (
-            <p className={styles.lead}>{promotion.shortDescription}</p>
+          {/* Краткое описание редактируется в RichTextEditor — в БД лежит HTML, выводим через санитайзер */}
+          {hasDescription && (
+            <RichTextContent html={promotion.shortDescription} className={styles.lead} />
           )}
 
           {mainPartner && <PromoMainPartner offer={mainPartner} />}

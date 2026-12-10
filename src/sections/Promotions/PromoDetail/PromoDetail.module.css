@@ -138,6 +138,11 @@
   color: #374151;
 }
 
+/* Абзацы вставленного HTML: глобальный сброс обнуляет margin, без этого текст слипается */
+.lead p { margin: 0 0 12px; }
+
+.lead p:last-child { margin-bottom: 0; }
+
 .sectionTitle {
   margin: 0 0 20px;
   font-size: 34px;
