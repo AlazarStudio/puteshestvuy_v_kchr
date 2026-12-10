@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { authAPI } from '@/lib/api'
+import { getApiErrorMessage } from '@/lib/apiErrors'
 import Seo from '@/components/Seo/Seo'
 import styles from '../login/auth.module.css'
 
@@ -18,9 +19,7 @@ export default function ForgotPasswordPage() {
       await authAPI.forgotPassword({ email })
       setSent(true)
     } catch (err) {
-      setError(
-        err.response?.data?.message || err.message || 'Не удалось отправить письмо'
-      )
+      setError(getApiErrorMessage(err, 'Не удалось отправить письмо. Попробуйте ещё раз.'))
     } finally {
       setIsLoading(false)
     }

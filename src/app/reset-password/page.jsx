@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useSearchParams, Link } from 'react-router-dom'
 import { authAPI } from '@/lib/api'
+import { getApiErrorMessage } from '@/lib/apiErrors'
 import Seo from '@/components/Seo/Seo'
 import styles from '../login/auth.module.css'
 
@@ -25,9 +26,7 @@ export default function ResetPasswordPage() {
       await authAPI.resetPassword({ token, password })
       setDone(true)
     } catch (err) {
-      setError(
-        err.response?.data?.message || err.message || 'Не удалось изменить пароль'
-      )
+      setError(getApiErrorMessage(err, 'Не удалось изменить пароль. Запросите новую ссылку.'))
     } finally {
       setIsLoading(false)
     }

@@ -39,12 +39,22 @@ export const toUploadsPath = (src) => {
   return src.startsWith(`${BASE_URL}/uploads/`) ? src.slice(BASE_URL.length) : src;
 };
 
+// Таймаут обычных запросов (вход, списки, сохранение формы). Без него зависший
+// запрос (оборванный TCP, перегруженный бэкенд) висит в pending вечно: кнопка
+// «Войти» крутится бесконечно, и пользователь не понимает, что произошло.
+export const REQUEST_TIMEOUT_MS = 25000;
+
+// Загрузка файла (картинка, видео, документ) на медленном канале идёт дольше
+// обычного запроса, поэтому у загрузок свой, длинный таймаут — 5 минут.
+export const UPLOAD_TIMEOUT_MS = 300000;
+
 const api = axios.create({
   baseURL: API_URL,
   headers: {
     'Content-Type': 'application/json',
   },
   withCredentials: true, // Включаем отправку cookies
+  timeout: REQUEST_TIMEOUT_MS,
 });
 
 const USER_TOKEN_KEY = 'token';
@@ -104,6 +114,7 @@ export const userAPI = {
     formData.append('file', file);
     return api.post('/users/profile/avatar', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: UPLOAD_TIMEOUT_MS,
     });
   },
   getFavorites: () => api.get('/users/profile/favorites'),
@@ -294,13 +305,16 @@ export const mediaAPI = {
   upload: (formData, { onUploadProgress } = {}) => api.post('/admin/media/upload', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
     onUploadProgress,
+    timeout: UPLOAD_TIMEOUT_MS,
   }),
   uploadDocument: (formData) => api.post('/admin/media/upload-document', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
+    timeout: UPLOAD_TIMEOUT_MS,
   }),
   uploadVideo: (formData, { onUploadProgress } = {}) => api.post('/admin/media/upload-video', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
     onUploadProgress,
+    timeout: UPLOAD_TIMEOUT_MS,
   }),
   delete: (id) => api.delete(`/admin/media/${id}`),
 };
@@ -413,6 +427,7 @@ export const userMediaAPI = {
   upload: (formData, { onUploadProgress } = {}) => api.post('/users/profile/media', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
     onUploadProgress,
+    timeout: UPLOAD_TIMEOUT_MS,
   }),
 };
 

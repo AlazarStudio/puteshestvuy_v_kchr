@@ -6,6 +6,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import Seo from '@/components/Seo/Seo'
 import LegalConsentFields from '@/components/LegalConsentFields/LegalConsentFields'
 import { buildRegistrationConsentRecord } from '@/lib/legal/consentRecord'
+import { getApiErrorMessage } from '@/lib/apiErrors'
 import styles from '../login/auth.module.css'
 
 export default function RegisterPage() {
@@ -46,9 +47,7 @@ export default function RegisterPage() {
       })
       navigate('/profile', { replace: true })
     } catch (err) {
-      setError(
-        err.response?.data?.message || err.message || 'Ошибка регистрации. Попробуйте другие данные.'
-      )
+      setError(getApiErrorMessage(err, 'Ошибка регистрации. Попробуйте другие данные.'))
     } finally {
       setIsLoading(false)
     }

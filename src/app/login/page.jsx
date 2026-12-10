@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
+import { getApiErrorMessage } from '@/lib/apiErrors'
 import Seo from '@/components/Seo/Seo'
 import styles from './auth.module.css'
 
@@ -37,9 +38,7 @@ export default function LoginPage() {
         navigate('/profile', { replace: true })
       }
     } catch (err) {
-      setError(
-        err.response?.data?.message || err.message || 'Ошибка входа. Проверьте логин и пароль.'
-      )
+      setError(getApiErrorMessage(err, 'Ошибка входа. Проверьте логин и пароль.'))
     } finally {
       setIsLoading(false)
     }

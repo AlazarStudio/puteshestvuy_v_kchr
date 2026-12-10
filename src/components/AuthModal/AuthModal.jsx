@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import LegalConsentFields from '@/components/LegalConsentFields/LegalConsentFields'
 import { buildRegistrationConsentRecord } from '@/lib/legal/consentRecord'
+import { getApiErrorMessage } from '@/lib/apiErrors'
 import styles from './AuthModal.module.css'
 import authStyles from '@/app/login/auth.module.css'
 
@@ -73,9 +74,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialTab = TAB
       onSuccess?.()
       onClose()
     } catch (err) {
-      setError(
-        err.response?.data?.message || err.message || 'Ошибка входа. Проверьте логин и пароль.'
-      )
+      setError(getApiErrorMessage(err, 'Ошибка входа. Проверьте логин и пароль.'))
     } finally {
       setIsLoading(false)
     }
@@ -101,9 +100,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialTab = TAB
       onSuccess?.()
       onClose()
     } catch (err) {
-      setError(
-        err.response?.data?.message || err.message || 'Ошибка регистрации. Попробуйте другие данные.'
-      )
+      setError(getApiErrorMessage(err, 'Ошибка регистрации. Попробуйте другие данные.'))
     } finally {
       setIsLoading(false)
     }
