@@ -49,12 +49,18 @@ function loadGoogleTranslate() {
   injectScript('googleTranslate', SOURCES.googleTranslate)
 }
 
+// Локальные прогоны и предпросмотр сборки не должны засорять боевой счётчик
+const LOCAL_HOSTS = ['localhost', '127.0.0.1', '0.0.0.0', '[::1]']
+function isLocalRun() {
+  return import.meta.env.DEV || LOCAL_HOSTS.includes(window.location.hostname)
+}
+
 // Стандартная заглушка Метрики: вызовы ym() до загрузки tag.js копятся в очереди и
 // проигрываются после. defer: true отключает автоматический хит — в SPA страницы
 // меняются без перезагрузки, поэтому хиты шлём сами (первый здесь, дальше trackPageView)
 // webvisor: true — запись действий на странице; в панели согласия она описана явно
 function loadMetrika() {
-  if (!hasMetrika) return
+  if (!hasMetrika || isLocalRun()) return
   window.ym = window.ym || function () { (window.ym.a = window.ym.a || []).push(arguments) }
   window.ym.l = Date.now()
   injectScript('metrika', SOURCES.metrika, { async: true })
