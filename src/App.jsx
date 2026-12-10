@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Routes, Route, Outlet, useParams, useLocation } from 'react-router-dom'
+import { Routes, Route, Outlet, Navigate, useParams, useLocation } from 'react-router-dom'
 import LayoutWrapper from '@/components/layout/LayoutWrapper'
 import Main_page from '@/sections/Main_page'
 import Seo from '@/components/Seo/Seo'
@@ -49,7 +49,6 @@ const AdminEventsPage = lazy(() => import('@/app/admin/events/page'))
 const AdminEventEditPage = lazy(() => import('@/app/admin/events/[id]/page'))
 const AdminPromotionsPage = lazy(() => import('@/app/admin/promotions/page'))
 const AdminPromotionEditPage = lazy(() => import('@/app/admin/promotions/[id]/page'))
-const AdminPartnerTypesPage = lazy(() => import('@/app/admin/partner-types/page'))
 const AdminServicesPage = lazy(() => import('@/app/admin/services/page'))
 const AdminServiceEditPage = lazy(() => import('@/app/admin/services/[id]/page'))
 const AdminReviewsPage = lazy(() => import('@/app/admin/reviews/page'))
@@ -204,7 +203,8 @@ export default function App() {
           <Route path="events/:id" element={<AdminEventEditPage />} />
           <Route path="promotions" element={<AdminPromotionsPage />} />
           <Route path="promotions/:id" element={<AdminPromotionEditPage />} />
-          <Route path="partner-types" element={<AdminPartnerTypesPage />} />
+          {/* Типы партнёров — вкладка раздела «Акции»; старые ссылки ведут туда же */}
+          <Route path="partner-types" element={<Navigate to="/admin/promotions?tab=types" replace />} />
           <Route path="services" element={<AdminServicesPage />} />
           <Route path="services/:id" element={<AdminServiceEditPage />} />
           <Route path="bookings" element={<AdminBookingsPage />} />

@@ -2136,6 +2136,13 @@
   border-bottom-color: #156A60;
 }
 
+/* Содержимое вкладки: скроллится само, шапка раздела остаётся на месте */
+.tabScrollPanel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
 .tabContent {
   flex: 1;
   min-height: 0;

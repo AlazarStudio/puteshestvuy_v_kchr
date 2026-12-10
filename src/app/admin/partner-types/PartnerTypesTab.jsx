@@ -2,24 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Plus, Save, Trash2 } from 'lucide-react';
 import { partnerTypesAPI } from '@/lib/api';
 import ConfirmModal from '../components/ConfirmModal';
-import styles from '../admin.module.css';
+import styles from './partner-types.module.css';
 
-// Строки списка: поле ввода названия и кнопки «Сохранить»/«Удалить» в одну линию
-const ROW_STYLE = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: 12,
-  padding: '10px 0',
-  borderBottom: '1px solid #eef2f6',
-};
-
-const ROW_INPUT_STYLE = { marginBottom: 0, flex: 1 };
-
-const HINT_STYLE = { margin: '0 0 16px', color: '#64748b', fontSize: '0.9rem' };
-
-const ADD_ROW_STYLE = { display: 'flex', gap: 12, alignItems: 'flex-start', marginBottom: 24 };
-
-export default function AdminPartnerTypesPage() {
+export default function PartnerTypesTab() {
   const [items, setItems] = useState([]);
   const [drafts, setDrafts] = useState({});
   const [newName, setNewName] = useState('');
@@ -111,86 +96,66 @@ export default function AdminPartnerTypesPage() {
 
   return (
     <div>
-      <div className={styles.pageHeader}>
-        <div>
-          <h1 className={styles.pageTitle}>Типы партнёров</h1>
-          <p className={styles.pageSubtitle}>
-            Справочник для акций: тип выбирается у каждого предложения партнёра
-          </p>
-        </div>
-      </div>
-
-      <div className={styles.formContainer}>
+      <div className={styles.card}>
         {error && (
-          <div
-            role="alert"
-            style={{
-              marginBottom: 20,
-              padding: '12px 16px',
-              border: '1px solid #fecaca',
-              borderRadius: 10,
-              background: '#fef2f2',
-              color: '#b91c1c',
-              fontSize: '0.9rem',
-            }}
-          >
+          <div role="alert" className={styles.error}>
             {error}
           </div>
         )}
 
-        <p style={HINT_STYLE}>
-          Типы попадают в чипы на странице акции и в список выбора у предложения партнёра.
-          Переименование сразу переносит новое название во все предложения.
+        <p className={styles.hint}>
+          Справочник для акций: тип выбирается у каждого предложения партнёра и попадает в чипы
+          на странице акции. Переименование сразу переносит новое название во все предложения.
         </p>
 
         <form
-          style={ADD_ROW_STYLE}
+          className={styles.form}
           onSubmit={(e) => {
             e.preventDefault();
             add();
           }}
         >
-          <div className={styles.formGroup} style={{ flex: 1, marginBottom: 0 }}>
-            <label className={styles.formLabel}>Новый тип</label>
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="partner-type-new">Новый тип</label>
             <input
-              className={styles.formInput}
+              id="partner-type-new"
+              className={styles.input}
               value={newName}
               maxLength={60}
               onChange={(e) => setNewName(e.target.value)}
               placeholder="Например: Трансфер"
             />
           </div>
-          <button type="submit" className={styles.submitBtn} disabled={isSaving || !newName.trim()}>
+          <button
+            type="submit"
+            className={`${styles.btn} ${styles.btnPrimary}`}
+            disabled={isSaving || !newName.trim()}
+          >
             <Plus size={16} /> Добавить
           </button>
         </form>
 
         {isLoading ? (
-          <div className={styles.emptyState}>
-            <div className={styles.spinner}></div>
-            <p>Загрузка...</p>
-          </div>
+          <div className={styles.empty}>Загрузка…</div>
         ) : items.length === 0 ? (
-          <div className={styles.emptyState}>
-            <p>Типов пока нет</p>
-          </div>
+          <div className={styles.empty}>Типов пока нет</div>
         ) : (
-          <div>
+          <div className={styles.list}>
             {items.map((item) => {
               const draft = drafts[item.id] ?? item.name;
               const changed = draft.trim() !== item.name && draft.trim() !== '';
               return (
-                <div key={item.id} style={ROW_STYLE}>
+                <div key={item.id} className={styles.row}>
                   <input
-                    className={styles.formInput}
-                    style={ROW_INPUT_STYLE}
+                    className={styles.input}
                     value={draft}
                     maxLength={60}
+                    aria-label={`Название типа «${item.name}»`}
                     onChange={(e) => setDrafts((prev) => ({ ...prev, [item.id]: e.target.value }))}
                   />
                   <button
                     type="button"
-                    className={styles.submitBtn}
+                    className={`${styles.btn} ${styles.btnPrimary}`}
                     onClick={() => rename(item)}
                     disabled={!changed || isSaving}
                   >
@@ -198,7 +163,7 @@ export default function AdminPartnerTypesPage() {
                   </button>
                   <button
                     type="button"
-                    className={styles.cancelBtn}
+                    className={`${styles.btn} ${styles.btnGhost}`}
                     onClick={() => setConfirmTarget(item)}
                     disabled={isSaving}
                   >
