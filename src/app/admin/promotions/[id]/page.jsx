@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useContext, useMemo, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Upload, X, Eye, EyeOff, Pencil, MapPin, Map, Plus } from 'lucide-react';
+import { Upload, X, Eye, EyeOff, Pencil, MapPin, Map } from 'lucide-react';
 import RichTextEditor from '@/components/RichTextEditor';
 import YandexMapPicker from '@/components/YandexMapPicker';
 import { promotionsAPI, publicEventsAPI, mediaAPI, getImageUrl } from '@/lib/api';
@@ -9,6 +9,7 @@ import { toLocalInput, toIso } from '@/utils/datetimeLocal';
 import ConfirmModal from '../../components/ConfirmModal';
 import ImageCropModal from '../../components/ImageCropModal';
 import PromoOffersEditor from '../../components/PromoOffersEditor/PromoOffersEditor';
+import PromoHeroSection from '../components/PromoHeroSection';
 import { AdminHeaderRightContext, AdminBreadcrumbContext } from '../../layout';
 import styles from '../../admin.module.css';
 
@@ -563,84 +564,6 @@ export default function AdminPromotionEditPage() {
         {error && <div style={ERROR_BOX_STYLE} role="alert">{error}</div>}
 
         <div className={styles.formGroup}>
-          <label className={styles.formLabel}>Баннер страницы</label>
-          <p className={styles.imageHint} style={{ marginBottom: 12 }}>
-            «Картинка и панель» — обложка слева, текст справа. «На всю ширину» — как на главной:
-            фон во весь экран, заголовок и кнопки поверх.
-          </p>
-          <select
-            name="heroStyle"
-            value={formData.heroStyle}
-            onChange={handleChange}
-            className={styles.formSelect}
-          >
-            <option value="split">Картинка и панель</option>
-            <option value="wide">На всю ширину</option>
-          </select>
-        </div>
-
-        {formData.heroStyle === 'wide' && (
-          <div className={styles.formGroup}>
-            <label className={styles.formLabel}>Кнопки баннера</label>
-            <p className={styles.imageHint} style={{ marginBottom: 12 }}>
-              До трёх кнопок. Ссылка — якорь (#offers), путь сайта (/promo) или полный адрес.
-              Если кнопок нет, покажем «Смотреть акции» и «Афиша мероприятия».
-            </p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {formData.heroButtons.map((button, index) => (
-                <div key={index} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-                  <input
-                    className={styles.formInput}
-                    style={{ flex: '1 1 200px' }}
-                    placeholder="Текст кнопки"
-                    value={button.text}
-                    onChange={(e) => updateHeroButton(index, { text: e.target.value })}
-                  />
-                  <input
-                    className={styles.formInput}
-                    style={{ flex: '1 1 220px' }}
-                    placeholder="#offers или https://"
-                    value={button.href}
-                    onChange={(e) => updateHeroButton(index, { href: e.target.value })}
-                  />
-                  <select
-                    className={styles.formSelect}
-                    style={{ flex: '0 0 150px' }}
-                    value={button.variant}
-                    onChange={(e) => updateHeroButton(index, { variant: e.target.value })}
-                  >
-                    <option value="primary">Основная</option>
-                    <option value="link">Текстовая</option>
-                  </select>
-                  <button
-                    type="button"
-                    className={styles.deleteBtn}
-                    onClick={() => removeHeroButton(index)}
-                    title="Удалить кнопку"
-                    aria-label={`Удалить кнопку ${index + 1}`}
-                  >
-                    <X size={16} />
-                  </button>
-                </div>
-              ))}
-              {formData.heroButtons.length === 0 && (
-                <p className={styles.imageHint}>Кнопок пока нет</p>
-              )}
-            </div>
-            {formData.heroButtons.length < 3 && (
-              <button
-                type="button"
-                onClick={addHeroButton}
-                className={styles.editBtn}
-                style={{ marginTop: 12, display: 'inline-flex', alignItems: 'center', gap: 8 }}
-              >
-                <Plus size={16} /> Добавить кнопку
-              </button>
-            )}
-          </div>
-        )}
-
-        <div className={styles.formGroup}>
           <label className={styles.formLabel}>Название *</label>
           <input
             type="text"
@@ -652,6 +575,27 @@ export default function AdminPromotionEditPage() {
             placeholder="Например: Open Mountain — открытие горнолыжного сезона"
           />
         </div>
+
+        <PromoHeroSection
+          heroStyle={formData.heroStyle}
+          heroButtons={formData.heroButtons}
+          cover={formData.image}
+          title={formData.title}
+          startAt={formData.startAt}
+          endAt={formData.endAt}
+          price={formData.price}
+          ageLimit={formData.ageLimit}
+          hasEvent={Boolean(formData.eventId)}
+          uploading={uploading}
+          coverInputRef={imageUploadRef}
+          onCoverChange={(e) => openCropForFile(e, 'cover')}
+          onCoverPick={() => imageUploadRef.current?.click()}
+          onCoverRemove={() => set({ image: '' })}
+          onStyleChange={(value) => set({ heroStyle: value })}
+          onButtonChange={updateHeroButton}
+          onButtonAdd={addHeroButton}
+          onButtonRemove={removeHeroButton}
+        />
 
         <div className={styles.formRow}>
           <div className={styles.formGroup}>
@@ -806,40 +750,6 @@ export default function AdminPromotionEditPage() {
               <option key={e.id} value={e.id}>{e.title}</option>
             ))}
           </select>
-        </div>
-
-        <div className={styles.formGroup}>
-          <label className={styles.formLabel}>Обложка</label>
-          <input
-            ref={imageUploadRef}
-            type="file"
-            accept="image/*"
-            onChange={(e) => openCropForFile(e, 'cover')}
-            style={{ display: 'none' }}
-            id="promotionImageUpload"
-          />
-          {formData.image ? (
-            <div style={{ maxWidth: 500 }}>
-              <div className={styles.previewItem} style={{ aspectRatio: '16/9', cursor: 'default' }}>
-                <img src={getImageUrl(formData.image)} alt="" />
-              </div>
-              <div style={IMAGE_ACTIONS_STYLE}>
-                <button type="button" onClick={() => imageUploadRef.current?.click()} className={styles.editBtn} style={IMAGE_ACTION_BTN_STYLE} title="Заменить" aria-label="Заменить обложку">
-                  <Pencil size={14} /> Заменить
-                </button>
-                <button type="button" onClick={() => set({ image: '' })} className={styles.deleteBtn} style={IMAGE_ACTION_BTN_STYLE} title="Удалить" aria-label="Удалить обложку">
-                  <X size={14} /> Удалить
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className={styles.imageUpload}>
-              <label htmlFor="promotionImageUpload" style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'center' }}>
-                <Upload size={20} /> Загрузить обложку
-              </label>
-            </div>
-          )}
-          {uploading === 'cover' && <p className={styles.imageHint}>Загрузка обложки...</p>}
         </div>
 
         <div className={styles.formGroup}>
