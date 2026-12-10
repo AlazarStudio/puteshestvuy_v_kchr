@@ -16,9 +16,9 @@ import styles from './PromoDetail.module.css'
 
 const isExternalLink = (href) => /^https?:\/\//i.test(href)
 
-/** Кнопка баннера: внешняя ссылка, якорь или внутренний маршрут */
-function HeroAction({ text, href, primary }) {
-  const className = primary ? styles.heroBtn : styles.heroLink
+/** Кнопка баннера: внешняя ссылка, якорь или внутренний маршрут. Оформление всегда одно — плашка */
+function HeroAction({ text, href }) {
+  const className = styles.heroBtn
   if (isExternalLink(href)) {
     return (
       <a href={href} className={className} target="_blank" rel="noopener noreferrer">{text}</a>
@@ -111,8 +111,8 @@ export default function PromoDetail({ slug }) {
   const heroButtons = configuredButtons.length
     ? configuredButtons
     : [
-        { text: 'Смотреть акции', href: '#offers', variant: 'primary' },
-        ...(promotion.event ? [{ text: 'Афиша мероприятия', href: '#event', variant: 'link' }] : []),
+        { text: 'Смотреть акции', href: '#offers' },
+        ...(promotion.event ? [{ text: 'Афиша мероприятия', href: '#event' }] : []),
       ]
 
   const seoDesc = truncate(
@@ -161,7 +161,6 @@ export default function PromoDetail({ slug }) {
                     key={button.text + index}
                     text={button.text}
                     href={button.href}
-                    primary={(button.variant || 'primary') === 'primary'}
                   />
                 ))}
               </div>
@@ -187,7 +186,6 @@ export default function PromoDetail({ slug }) {
                     key={button.text + index}
                     text={button.text}
                     href={button.href}
-                    primary={(button.variant || 'primary') === 'primary'}
                   />
                 ))}
               </div>

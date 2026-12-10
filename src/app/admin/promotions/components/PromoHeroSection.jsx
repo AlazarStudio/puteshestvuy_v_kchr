@@ -34,8 +34,8 @@ export default function PromoHeroSection({
   const previewButtons = configured.length
     ? configured
     : [
-        { text: 'Смотреть акции', href: '#offers', variant: 'primary' },
-        ...(hasEvent ? [{ text: 'Афиша мероприятия', href: '#event', variant: 'link' }] : []),
+        { text: 'Смотреть акции', href: '#offers' },
+        ...(hasEvent ? [{ text: 'Афиша мероприятия', href: '#event' }] : []),
       ];
 
   const heroBody = (
@@ -47,13 +47,9 @@ export default function PromoHeroSection({
       {meta && <div className={styles.previewMeta}>{meta}</div>}
       {previewButtons.length > 0 && (
         <div className={styles.actions}>
-          {previewButtons.map((button, index) =>
-            (button.variant || 'primary') === 'primary' ? (
-              <span key={button.text + index} className={styles.actionPrimary}>{button.text}</span>
-            ) : (
-              <span key={button.text + index} className={styles.actionLink}>{button.text}</span>
-            )
-          )}
+          {previewButtons.map((button, index) => (
+            <span key={button.text + index} className={styles.actionPrimary}>{button.text}</span>
+          ))}
         </div>
       )}
     </>
@@ -120,8 +116,8 @@ export default function PromoHeroSection({
           <div className={styles.field}>
             <span className={styles.label}>Кнопки баннера</span>
             <p className={styles.note}>
-              До трёх кнопок в обоих видах баннера. Ссылка — якорь (#offers), путь сайта (/promo)
-              или полный адрес. Без своих кнопок на сайте покажутся «Смотреть акции»
+              До трёх кнопок, все одного вида. Адрес — якорь (#offers), путь сайта (/promo)
+              или полный. Без своих кнопок на сайте покажутся «Смотреть акции»
               {hasEvent ? ' и «Афиша мероприятия»' : ''}.
             </p>
             <div className={styles.buttons}>
@@ -142,15 +138,6 @@ export default function PromoHeroSection({
                     value={button.href}
                     onChange={(e) => onButtonChange(index, { href: e.target.value })}
                   />
-                  <select
-                    className={styles.select}
-                    value={button.variant === 'link' ? 'link' : 'primary'}
-                    onChange={(e) => onButtonChange(index, { variant: e.target.value })}
-                    aria-label={`Вид кнопки ${index + 1}`}
-                  >
-                    <option value="primary">Кнопка</option>
-                    <option value="link">Ссылка</option>
-                  </select>
                   <button
                     type="button"
                     className={styles.iconBtn}

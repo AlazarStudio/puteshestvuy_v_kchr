@@ -113,8 +113,6 @@
 
 .heroBtn:hover { background: #7dd3fc; }
 
-.heroLink { color: #fff; font-weight: 700; text-decoration: underline; }
-
 /* Обёртка контента: отступы на мобильном живут здесь, а не в CenterBlock */
 .content {
   width: 100%;

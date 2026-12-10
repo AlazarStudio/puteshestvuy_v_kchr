@@ -115,7 +115,6 @@ function getFormSnapshot(data) {
       ? data.heroButtons.map((button) => ({
           text: button?.text ?? '',
           href: button?.href ?? '',
-          variant: button?.variant === 'link' ? 'link' : 'primary',
         }))
       : [],
     images: data.images ?? [],
@@ -225,7 +224,6 @@ export default function AdminPromotionEditPage() {
           ? data.heroButtons.map((button) => ({
               text: button?.text ?? '',
               href: button?.href ?? '',
-              variant: button?.variant === 'link' ? 'link' : 'primary',
             }))
           : [],
         images: Array.isArray(data.images) ? data.images : [],
@@ -316,7 +314,6 @@ export default function AdminPromotionEditPage() {
         .map((button) => ({
           text: String(button.text || '').trim(),
           href: String(button.href || '').trim(),
-          variant: button.variant === 'link' ? 'link' : 'primary',
         }))
         .filter((button) => button.text && button.href),
       images: (formData.images || []).filter(Boolean),
@@ -530,7 +527,7 @@ export default function AdminPromotionEditPage() {
   const addHeroButton = () => {
     setFormData((prev) => (prev.heroButtons.length >= 3
       ? prev
-      : { ...prev, heroButtons: [...prev.heroButtons, { text: '', href: '', variant: 'primary' }] }));
+      : { ...prev, heroButtons: [...prev.heroButtons, { text: '', href: '' }] }));
   };
 
   const removeHeroButton = (index) => {
