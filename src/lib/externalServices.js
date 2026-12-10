@@ -6,6 +6,11 @@
 const METRIKA_ID = Number(import.meta.env.VITE_YANDEX_METRIKA_ID) || 0
 export const hasMetrika = METRIKA_ID > 0
 
+// Идентификаторы, которые счётчик успевает поставить в браузере. При отзыве согласия
+// скрипт после перезагрузки не загрузится, но сами cookie остались бы — их нужно убрать,
+// иначе отказ не действует на будущее (Политика cookie, раздел 2.3).
+const METRIKA_COOKIES = ['_ym_uid', '_ym_d', '_ym_isad', '_ym_visorc', '_ym_synced', 'mdd']
+
 const SOURCES = {
   jivo: 'https://code.jivo.ru/widget/9cDG32AjU8',
   googleTranslate: 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit',
@@ -47,6 +52,7 @@ function loadGoogleTranslate() {
 // Стандартная заглушка Метрики: вызовы ym() до загрузки tag.js копятся в очереди и
 // проигрываются после. defer: true отключает автоматический хит — в SPA страницы
 // меняются без перезагрузки, поэтому хиты шлём сами (первый здесь, дальше trackPageView)
+// webvisor: true — запись действий на странице; в панели согласия она описана явно
 function loadMetrika() {
   if (!hasMetrika) return
   window.ym = window.ym || function () { (window.ym.a = window.ym.a || []).push(arguments) }
@@ -57,7 +63,7 @@ function loadMetrika() {
     clickmap: true,
     trackLinks: true,
     accurateTrackBounce: true,
-    webvisor: false,
+    webvisor: true,
   })
   trackPageView(window.location.href)
 }
@@ -84,6 +90,22 @@ export function clearGoogleTranslateCookies() {
   const expires = new Date(0).toUTCString()
   document.cookie = `googtrans=; expires=${expires}; path=/`
   document.cookie = `googtrans=; expires=${expires}; path=/; domain=${window.location.hostname}`
+}
+
+// Метрика ставит cookie на текущий хост; на www и на втором домене они заведутся
+// отдельно, поэтому чистим все варианты, которыми браузер мог их записать.
+export function clearMetrikaCookies() {
+  const expires = new Date(0).toUTCString()
+  const host = window.location.hostname
+  const hosts = [host, '.' + host]
+  const parent = host.replace(/^www\./, '')
+  if (parent !== host) hosts.push(parent, '.' + parent)
+  METRIKA_COOKIES.forEach((name) => {
+    hosts.forEach((domain) => {
+      document.cookie = `${name}=; expires=${expires}; path=/; domain=${domain}`
+    })
+    document.cookie = `${name}=; expires=${expires}; path=/`
+  })
 }
 
 // Админка в статистику не попадает: её страницы засоряли бы «Топ страниц» на дашборде

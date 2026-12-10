@@ -1,10 +1,16 @@
 import { useCookieConsent } from '@/contexts/CookieConsentContext'
+import { hasMetrika } from '@/lib/externalServices'
 import { LEGAL_PATHS } from '@/lib/legal'
 import CookieSettingsModal from './CookieSettingsModal'
 import styles from './CookieBanner.module.css'
 
 export default function CookieBanner() {
   const { isDecided, isSettingsOpen, acceptAll, rejectOptional, openSettings } = useCookieConsent()
+  // Состав сервисов в тексте баннера меняется вместе с ними: пока счётчик не задан,
+  // обещать статистику нельзя
+  const optionalList = hasMetrika
+    ? 'статистику посещаемости, онлайн-чат и переводчик'
+    : 'онлайн-чат и переводчик'
 
   return (
     <>
@@ -14,7 +20,7 @@ export default function CookieBanner() {
             <div className={styles.copy}>
               <p className={styles.text}>
                 Мы используем необходимые cookie для работы и безопасности сайта. С вашего согласия мы
-                также можем включить онлайн-чат и переводчик, которые передают технические данные внешним
+                также можем включить {optionalList}, которые передают технические данные внешним
                 поставщикам. Вы можете принять все, отклонить необязательные или настроить выбор.
               </p>
 

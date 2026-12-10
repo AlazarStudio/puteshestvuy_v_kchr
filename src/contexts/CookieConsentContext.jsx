@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react'
 import { useLocation } from 'react-router-dom'
-import { loadService, isServiceLoaded, clearGoogleTranslateCookies, hasMetrika } from '@/lib/externalServices'
+import { loadService, isServiceLoaded, clearGoogleTranslateCookies, clearMetrikaCookies, hasMetrika } from '@/lib/externalServices'
 
 const STORAGE_KEY = 'cookie_consent_v2'
 // Старый ключ хранил строку 'accepted' от баннера с единственной кнопкой.
@@ -28,7 +28,7 @@ export const OPTIONAL_SERVICES = [
           id: 'metrika',
           title: 'Яндекс.Метрика',
           description:
-            'Статистика посещаемости. Поставщику передаются IP-адрес, сведения о браузере и устройстве, адреса просмотренных страниц, источник перехода, дата и время; используются cookie _ym_uid и _ym_d сроком до 1 года.',
+            'Статистика посещаемости: просмотры страниц, источник перехода, глубина просмотра и запись действий на странице (Вебвизор). Поставщику передаются IP-адрес, сведения о браузере и устройстве, адреса просмотренных страниц, дата и время; используются cookie _ym_uid, _ym_d, _ym_isad, _ym_visorc сроком до 1 года.',
         },
       ]
     : []),
@@ -88,6 +88,9 @@ export function CookieConsentProvider({ children }) {
     setIsSettingsOpen(false)
 
     if (!next.googleTranslate) clearGoogleTranslateCookies()
+    // Отказ от статистики: идентификаторы счётчика убираем сразу, до перезагрузки —
+    // после неё скрипт уже не загрузится, и отзыв будет действовать на будущее
+    if (!next.metrika) clearMetrikaCookies()
     if (needsReload) window.location.reload()
   }, [])
 

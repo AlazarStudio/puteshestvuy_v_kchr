@@ -1,6 +1,7 @@
 // src/lib/seo/config.js
-// посетикчр.рф в punycode — канонический домен сайта
-export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://xn--e1aggnekdj1c.xn--p1ai').replace(/\/+$/, '')
+// откройкчр.рф в punycode — канонический домен сайта. созвездиекавказа.рф отдаёт тот же
+// сайт, поэтому canonical/OG со обеих площадок ведут на основной домен.
+export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://xn--i1abbnbldk4c.xn--p1ai').replace(/\/+$/, '')
 export const SITE_NAME = 'Путешествуй КЧР'
 export const DEFAULT_TITLE = 'Путешествуй КЧР'
 export const DEFAULT_DESCRIPTION = 'Путеводитель по Карачаево-Черкесии: интересные места, маршруты, услуги и идеи для путешествий.'
