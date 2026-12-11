@@ -22,6 +22,10 @@ export default function PromoOfferCard({ offer }) {
     cardColor && isDarkColor(cardColor) ? styles.cardDark : '',
   ].filter(Boolean).join(' ')
 
+  // Партнёра из каталога открываем по названию: отдельная ссылка «Карточка партнёра» не нужна
+  const partnerLink =
+    partner.fromCatalog && partner.serviceSlug ? '/services/' + partner.serviceSlug : null
+
   return (
     <article className={cardClass} style={cardColor ? { background: cardColor } : undefined}>
       {/* Квадрат партнёра: треть ширины карточки, всегда 1:1 */}
@@ -40,7 +44,11 @@ export default function PromoOfferCard({ offer }) {
         {badgeText && <div className={styles.badge}>{badgeText}</div>}
         {offer.partnerType && <div className={styles.type}>{offer.partnerType}</div>}
 
-        <div className={styles.name}>{partner.name}</div>
+        {partnerLink ? (
+          <Link to={partnerLink} className={styles.name}>{partner.name}</Link>
+        ) : (
+          <div className={styles.name}>{partner.name}</div>
+        )}
 
         {offer.value && <div className={styles.value}>{offer.value}</div>}
         {offer.offerText && <div className={styles.offerText}>{offer.offerText}</div>}
@@ -67,9 +75,6 @@ export default function PromoOfferCard({ offer }) {
           {partner.email && <a href={'mailto:' + partner.email}>{partner.email}</a>}
           {partner.site && (
             <a href={partner.site} target="_blank" rel="noopener noreferrer">Сайт партнёра</a>
-          )}
-          {partner.fromCatalog && partner.serviceSlug && (
-            <Link to={'/services/' + partner.serviceSlug} className={styles.cardLink}>Карточка партнёра</Link>
           )}
         </footer>
       </div>

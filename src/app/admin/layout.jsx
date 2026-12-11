@@ -19,7 +19,7 @@ import {
   Lightbulb,
   Images,
 } from 'lucide-react';
-import { placesAPI, routesAPI, newsAPI, servicesAPI, reviewsAPI, adminUsersAPI, adminBookingsAPI, adminSuggestionsAPI, adminEventSuggestionsAPI, adminGalleryAPI } from '@/lib/api';
+import { placesAPI, routesAPI, newsAPI, eventsAPI, promotionsAPI, servicesAPI, reviewsAPI, adminUsersAPI, adminBookingsAPI, adminSuggestionsAPI, adminEventSuggestionsAPI, adminGalleryAPI } from '@/lib/api';
 import Seo from '@/components/Seo/Seo';
 import styles from './admin.module.css';
 
@@ -33,8 +33,8 @@ const menuItems = [
   { href: '/admin/places', label: 'Места', icon: MapPin, key: 'places' },
   { href: '/admin/routes', label: 'Маршруты', icon: Map, key: 'routes' },
   { href: '/admin/news', label: 'Новости и статьи', icon: Newspaper, key: 'news' },
-  { href: '/admin/events', label: 'Афиша', icon: CalendarDays, key: null },
-  { href: '/admin/promotions', label: 'Акции', icon: Tag, key: null },
+  { href: '/admin/events', label: 'Афиша', icon: CalendarDays, key: 'events' },
+  { href: '/admin/promotions', label: 'Акции', icon: Tag, key: 'promotions' },
   { href: '/admin/services', label: 'Услуги', icon: Building2, key: 'services' },
   { href: '/admin/bookings', label: 'Бронирования', icon: ClipboardList, key: 'bookings' },
   { href: '/admin/reviews', label: 'Отзывы', icon: Star, key: 'reviews' },
@@ -56,6 +56,8 @@ export default function AdminLayout() {
     places: null,
     routes: null,
     news: null,
+    events: null,
+    promotions: null,
     services: null,
     bookings: null,
     reviews: null,
@@ -104,10 +106,12 @@ export default function AdminLayout() {
 
     const fetchCounts = async () => {
       try {
-        const [placesRes, routesRes, newsRes, servicesRes, bookingsRes, reviewsRes, usersRes, suggestionsRes, eventSuggestionsRes, galleryRes] = await Promise.all([
+        const [placesRes, routesRes, newsRes, eventsRes, promotionsRes, servicesRes, bookingsRes, reviewsRes, usersRes, suggestionsRes, eventSuggestionsRes, galleryRes] = await Promise.all([
           placesAPI.getAll({ page: 1, limit: 1 }).catch(() => ({ data: { pagination: { total: 0 } } })),
           routesAPI.getAll({ page: 1, limit: 1 }).catch(() => ({ data: { pagination: { total: 0 } } })),
           newsAPI.getAll({ page: 1, limit: 1 }).catch(() => ({ data: { pagination: { total: 0 } } })),
+          eventsAPI.getAll({ page: 1, limit: 1 }).catch(() => ({ data: { pagination: { total: 0 } } })),
+          promotionsAPI.getAll({ page: 1, limit: 1 }).catch(() => ({ data: { pagination: { total: 0 } } })),
           servicesAPI.getAll({ page: 1, limit: 1 }).catch(() => ({ data: { pagination: { total: 0 } } })),
           adminBookingsAPI.getAll({ page: 1, limit: 1 }).catch(() => ({ data: { pagination: { total: 0 } } })),
           reviewsAPI.getAll({ page: 1, limit: 1 }).catch(() => ({ data: { pagination: { total: 0 } } })),
@@ -121,6 +125,8 @@ export default function AdminLayout() {
           places: placesRes.data?.pagination?.total ?? 0,
           routes: routesRes.data?.pagination?.total ?? 0,
           news: newsRes.data?.pagination?.total ?? 0,
+          events: eventsRes.data?.pagination?.total ?? 0,
+          promotions: promotionsRes.data?.pagination?.total ?? 0,
           services: servicesRes.data?.pagination?.total ?? 0,
           bookings: bookingsRes.data?.pagination?.total ?? 0,
           reviews: reviewsRes.data?.pagination?.total ?? 0,

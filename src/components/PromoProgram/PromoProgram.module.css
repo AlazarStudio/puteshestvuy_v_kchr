@@ -1,7 +1,7 @@
 /* Карточка как у генерального партнёра: изображение слева во всю высоту, текст справа */
 .section {
   display: grid;
-  grid-template-columns: 420px 1fr;
+  grid-template-columns: 480px 1fr;
   gap: 0;
   margin-top: 72px;
   background: #fff;
@@ -11,23 +11,31 @@
 }
 
 /* Без изображения карточка становится одноколоночной */
-.sectionNoImage { grid-template-columns: 1fr; }
+.sectionNoImage {
+  grid-template-columns: 1fr;
+}
 
+/* Высоту задаёт текст, картинка растягивается на всю колонку — как у генерального партнёра */
 .imageWrap {
+  position: relative;
   align-self: stretch;
   min-height: 320px;
   background: #eef4f8;
   overflow: hidden;
 }
 
+/* absolute вынимает картинку из потока: иначе её натуральная высота задаёт высоту карточки */
 .image {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  display: block;
 }
 
-.body { padding: 44px 44px 44px 32px; }
+.body {
+  padding: 24px 32px;
+}
 
 .label {
   font-size: 13px;
@@ -38,38 +46,71 @@
 }
 
 .title {
-  margin: 10px 0 18px;
-  font-size: 40px;
-  line-height: 1.1;
+  margin: 10px 0 16px;
+  font-size: 28px;
+  line-height: 1.15;
   font-weight: 800;
   color: #0f172a;
   font-family: var(--font-montserrat);
 }
 
-.subline { margin-top: 12px; font-size: 17px; color: #64748b; }
+.subline {
+  margin-top: 12px;
+  font-size: 17px;
+  color: #64748b;
+}
 
-.desc { margin: 0; font-size: 18px; line-height: 1.55; color: #374151; }
+.desc {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.55;
+  color: #374151;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: break-word;
+  white-space: normal;
+}
 
-.desc p { margin: 0 0 12px; }
+/* .desc p { margin: 0 0 12px; } */
 
 .link {
   display: inline-flex;
   align-items: center;
-  margin-top: 26px;
-  padding: 14px 26px;
+  margin-top: 16px;
+  padding: 14px 24px;
   border-radius: 12px;
   background: #156A60;
   color: #fff;
   font-weight: 700;
   text-decoration: none;
+  transition: background 0.3s ease;
 }
 
-.link:hover { background: #115449; }
+.link:hover {
+  background: #115449;
+}
 
 @media (max-width: 1024px) {
-  .section { grid-template-columns: 1fr; }
-  .imageWrap { min-height: 240px; }
-  .body { padding: 24px; }
-  .title { font-size: 26px; }
-  .desc { font-size: 16px; }
+  .section {
+    grid-template-columns: 1fr;
+  }
+
+  .imageWrap {
+    min-height: 240px;
+  }
+
+  .body {
+    padding: 24px;
+  }
+
+  .title {
+    font-size: 22px;
+  }
+
+  .desc {
+    font-size: 16px;
+  }
 }

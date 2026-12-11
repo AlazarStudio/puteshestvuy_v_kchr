@@ -60,6 +60,10 @@
   font-family: var(--font-montserrat);
 }
 
+/* Название — ссылка на карточку партнёра в каталоге */
+.name a { color: inherit; text-decoration: none; }
+.name a:hover { text-decoration: underline; }
+
 .value {
   font-size: 46px;
   line-height: 1;

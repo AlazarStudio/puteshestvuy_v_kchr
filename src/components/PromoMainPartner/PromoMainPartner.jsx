@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import AppImage from '@/components/ui/AppImage'
 import { partnerInitials } from '@/lib/partnerTypes'
 import { formatOfferSchedule } from '@/utils/eventDate'
@@ -10,6 +11,9 @@ export default function PromoMainPartner({ offer }) {
   const schedule = formatOfferSchedule(offer, partner.location)
   // Плашка редактируемая; у генерального по умолчанию свой текст
   const badge = String(offer.badge || '').trim() || 'Генеральный партнёр'
+  // Как и у обычных предложений: партнёр из каталога открывается по названию
+  const partnerLink =
+    partner.fromCatalog && partner.serviceSlug ? '/services/' + partner.serviceSlug : null
 
   return (
     <section className={styles.card}>
@@ -23,7 +27,11 @@ export default function PromoMainPartner({ offer }) {
 
       <div className={styles.body}>
         <div className={styles.label}>{badge}</div>
-        <h2 className={styles.name}>{partner.name}</h2>
+        {partnerLink ? (
+          <h2 className={styles.name}><Link to={partnerLink}>{partner.name}</Link></h2>
+        ) : (
+          <h2 className={styles.name}>{partner.name}</h2>
+        )}
 
         {offer.value && <div className={styles.value}>{offer.value}</div>}
         {offer.offerText && <div className={styles.offerText}>{offer.offerText}</div>}

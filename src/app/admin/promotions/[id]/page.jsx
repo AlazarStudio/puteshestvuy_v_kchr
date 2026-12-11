@@ -591,7 +591,6 @@ export default function AdminPromotionEditPage() {
           endAt={formData.endAt}
           price={formData.price}
           ageLimit={formData.ageLimit}
-          hasEvent={Boolean(formData.eventId)}
           uploading={uploading}
           coverInputRef={imageUploadRef}
           onCoverChange={(e) => openCropForFile(e, 'cover')}

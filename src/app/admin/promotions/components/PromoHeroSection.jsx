@@ -14,7 +14,6 @@ export default function PromoHeroSection({
   endAt,
   price,
   ageLimit,
-  hasEvent,
   uploading,
   coverInputRef,
   onCoverChange,
@@ -29,14 +28,8 @@ export default function PromoHeroSection({
   const date = formatEventDate(startAt, endAt);
   const meta = [price, ageLimit].filter(Boolean).join(' · ');
 
-  // Та же логика, что на странице акции: свои кнопки важнее стандартных
-  const configured = heroButtons.filter((button) => button?.text && button?.href);
-  const previewButtons = configured.length
-    ? configured
-    : [
-        { text: 'Смотреть акции', href: '#offers' },
-        ...(hasEvent ? [{ text: 'Афиша мероприятия', href: '#event' }] : []),
-      ];
+  // Та же логика, что на странице акции: стандартных кнопок нет, показываем только свои
+  const previewButtons = heroButtons.filter((button) => button?.text && button?.href);
 
   const heroBody = (
     <>
@@ -121,12 +114,11 @@ export default function PromoHeroSection({
             <span className={styles.label}>Кнопки баннера</span>
             <p className={styles.note}>
               До трёх кнопок, все одного вида. Ссылка — путь сайта (/promo) или полный адрес.
-              Без своих кнопок на сайте покажутся «Смотреть акции»
-              {hasEvent ? ' и «Афиша мероприятия»' : ''}.
+              Пока кнопок нет, на странице акции кнопок не будет.
             </p>
             <div className={styles.buttons}>
               {heroButtons.length === 0 && (
-                <p className={styles.empty}>Своих кнопок нет — работают стандартные</p>
+                <p className={styles.empty}>Своих кнопок нет — на сайте кнопок не будет</p>
               )}
               {heroButtons.map((button, index) => (
                 <div key={index} className={styles.buttonRow}>

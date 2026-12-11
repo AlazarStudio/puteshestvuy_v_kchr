@@ -45,6 +45,10 @@
 
 .name { font-size: 24px; line-height: 1.2; font-weight: 800; color: #0f172a; }
 
+/* Название — ссылка на карточку партнёра в каталоге */
+a.name { display: inline-block; text-decoration: none; }
+a.name:hover { text-decoration: underline; }
+
 .value {
   margin-top: 4px;
   font-size: 46px;
@@ -95,9 +99,6 @@
 
 .contacts a:hover { text-decoration: underline; }
 
-/* Специфичность 0,2,1 выше .contacts a — без !important */
-.contacts a.cardLink { color: #64748b; }
-
 /* Свой тёмный фон карточки: текст и разделители перекрашиваются под него */
 .cardDark .name,
 .cardDark .value,
@@ -116,8 +117,6 @@
 .cardDark .contacts { border-color: #ffffff40; }
 
 .cardDark .contacts a { color: #d7f5ec; }
-
-.cardDark .contacts a.cardLink { color: #e2e8f0; }
 
 .cardDark .metaRow img { filter: invert(1); opacity: 0.75; }
 

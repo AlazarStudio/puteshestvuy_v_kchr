@@ -105,16 +105,10 @@ export default function PromoDetail({ slug }) {
   const hasCoords =
     promotion.latitude != null && promotion.longitude != null &&
     Number(promotion.latitude) && Number(promotion.longitude)
-  // Кнопки баннера задаются в админке; без них остаются стандартные
-  const configuredButtons = Array.isArray(promotion.heroButtons)
+  // Кнопки баннера задаются только в админке: своих кнопок нет — блока нет
+  const heroButtons = Array.isArray(promotion.heroButtons)
     ? promotion.heroButtons.filter((button) => button?.text && button?.href)
     : []
-  const heroButtons = configuredButtons.length
-    ? configuredButtons
-    : [
-        { text: 'Смотреть акции', href: '#offers' },
-        ...(promotion.event ? [{ text: 'Афиша мероприятия', href: '#event' }] : []),
-      ]
 
   // Quill сохраняет пустую правку как «<p><br></p>» — без проверки на пустой HTML
   // оставался бы пустой абзац с отступом до блока партнёра
@@ -145,10 +139,22 @@ export default function PromoDetail({ slug }) {
       />
 
       {/* Широкий баннер — только обложка на всю ширину; текст и кнопки переехали под неё.
-          Без обложки секцию не рендерим, чтобы не осталось пустой тёмной полосы */}
+          Обложка показывается целиком: высоту задаёт её пропорция, поля забирает размытая
+          копия той же картинки — ничего не обрезается. Без обложки секцию не рендерим */}
       {isWide && promotion.image && (
         <section className={styles.heroWideImageOnly}>
-          <AppImage src={promotion.image} alt={promotion.title} variant="cover" eager />
+          <div
+            className={styles.heroWideBackdrop}
+            style={{ backgroundImage: `url(${getImageUrl(promotion.image)})` }}
+            aria-hidden="true"
+          />
+          <AppImage
+            src={promotion.image}
+            alt={promotion.title}
+            variant="cover"
+            eager
+            className={styles.heroWideImage}
+          />
         </section>
       )}
 

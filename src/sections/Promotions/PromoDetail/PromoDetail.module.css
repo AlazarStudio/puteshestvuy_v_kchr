@@ -16,19 +16,32 @@
 /* Без обложки половина hero была бы пустой тёмной панелью — раскрываем на всю ширину */
 .heroNoImage { grid-template-columns: 1fr; }
 
-/* Широкий баннер: только обложка на всю ширину — без текста и затемнения */
+/* Широкий баннер: обложка на всю ширину, без текста и затемнения.
+   Высоту задаёт пропорция самой картинки, а не фиксированные 480px: обрезки нет.
+   Выше экрана баннер не растягивается — тогда по бокам видны поля, их закрывает размытая копия */
 .heroWideImageOnly {
+  position: relative;
   margin-top: 96px;
-  height: 480px;
   overflow: hidden;
   background: #0c4a6e;
 }
 
-.heroWideImageOnly img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.heroWideBackdrop {
+  position: absolute;
+  inset: -32px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(24px) brightness(0.55);
+  transform: scale(1.08);
+}
+
+.heroWideImage {
+  position: relative;
   display: block;
+  width: 100%;
+  height: auto;
+  max-height: 70vh;
+  object-fit: contain;
 }
 
 .heroImage { overflow: hidden; }
@@ -172,7 +185,8 @@
 @media (max-width: 1024px) {
   .hero,
   .heroNoImage { grid-template-columns: 1fr; min-height: 0; }
-  .heroWideImageOnly { margin-top: 72px; height: 240px; }
+  .heroWideImageOnly { margin-top: 72px; }
+  .heroWideImage { max-height: 56vh; }
   .contentNoCover { margin-top: 72px; }
   .heroInfo { margin-top: 20px; gap: 10px; }
   .heroInfo .heroActions { margin-top: 6px; }
