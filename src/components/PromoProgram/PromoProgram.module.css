@@ -1,7 +1,7 @@
 /* Карточка как у генерального партнёра: изображение слева во всю высоту, текст справа */
 .section {
   display: grid;
-  grid-template-columns: 480px 1fr;
+  grid-template-columns: 370px 1fr;
   gap: 0;
   margin-top: 72px;
   background: #fff;
