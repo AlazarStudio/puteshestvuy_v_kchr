@@ -58,3 +58,12 @@
 .colorRow { display: flex; align-items: center; gap: 10px; }
 .colorInput { width: 46px; height: 36px; padding: 2px; border: 1px solid #E5E7EB; border-radius: 10px; background: #fff; cursor: pointer; }
 .colorHint { font-size: 12px; color: #94a3b8; }
+/* Вставка партнёра между карточками — как «+» между блоками статьи */
+.list { display: flex; flex-direction: column; }
+.insertArea { position: relative; height: 24px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.insertLine { position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: #2563eb; transform: translateY(-50%) scaleX(0); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; }
+.insertAreaVisible .insertLine { transform: translateY(-50%) scaleX(1); opacity: 1; }
+.insertPlusBtn { position: relative; z-index: 2; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; padding: 0; border: none; border-radius: 50%; background: #2563eb; color: #fff; cursor: pointer; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3); opacity: 0; transform: scale(0.5); pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease, box-shadow 0.2s; }
+.insertAreaVisible .insertPlusBtn { opacity: 1; transform: scale(1); pointer-events: auto; }
+.insertAreaVisible .insertPlusBtn:hover { transform: scale(1.1); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4); }
+

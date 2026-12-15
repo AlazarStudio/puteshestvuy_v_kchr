@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { ArrowUp, ArrowDown, Trash2, Plus, Upload, Check } from 'lucide-react';
 import { servicesAPI, mediaAPI, partnerTypesAPI, getImageUrl } from '@/lib/api';
 import { FALLBACK_PARTNER_TYPES, partnerTypeByCategory, partnerInitials } from '@/lib/partnerTypes';
@@ -76,6 +76,7 @@ export default function PromoOffersEditor({
   const [newTypeName, setNewTypeName] = useState('');
   const [isCreatingType, setIsCreatingType] = useState(false);
   const [touched, setTouched] = useState({});
+  const [hoveredInsert, setHoveredInsert] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -123,13 +124,22 @@ export default function PromoOffersEditor({
 
   const remove = (index) => onChange(list.filter((_, i) => i !== index));
 
+  const newOffer = () => emptyOffer({
+    partnerType: partnerTypes[0] || FALLBACK_PARTNER_TYPES[0],
+    scheduleStart: defaultScheduleStart,
+    scheduleEnd: defaultScheduleEnd,
+    scheduleLocation: defaultScheduleLocation,
+  });
+
   const add = () => {
-    onChange([...list, emptyOffer({
-      partnerType: partnerTypes[0] || FALLBACK_PARTNER_TYPES[0],
-      scheduleStart: defaultScheduleStart,
-      scheduleEnd: defaultScheduleEnd,
-      scheduleLocation: defaultScheduleLocation,
-    })]);
+    onChange([...list, newOffer()]);
+  };
+
+  // Вставка после любой карточки — как «+» между блоками статьи
+  const addAfter = (afterIndex) => {
+    const next = [...list];
+    next.splice(afterIndex + 1, 0, newOffer());
+    onChange(mainPartnerFirst(next));
   };
 
   const move = (index, delta) => {
@@ -233,12 +243,14 @@ export default function PromoOffersEditor({
 
       {list.length === 0 && <div className={styles.empty}>Предложений пока нет</div>}
 
-      {list.map((offer, index) => {
-        const service = offer.serviceId ? servicesById.get(offer.serviceId) : null;
-        const errors = offerErrors(offer);
+      <div className={styles.list}>
+        {list.map((offer, index) => {
+          const service = offer.serviceId ? servicesById.get(offer.serviceId) : null;
+          const errors = offerErrors(offer);
 
-        return (
-          <article key={offer.id || 'new-' + index} className={styles.card}>
+          return (
+            <Fragment key={offer.id || 'new-' + index}>
+              <article className={styles.card}>
             <header className={styles.cardHead}>
               <div className={styles.cardTitle}>
                 <span className={styles.index}>{index + 1}</span>
@@ -613,9 +625,28 @@ export default function PromoOffersEditor({
                 {errors.partnerType || errors.mode}
               </div>
             )}
-          </article>
-        );
-      })}
+              </article>
+
+              <div
+                className={`${styles.insertArea} ${hoveredInsert === index ? styles.insertAreaVisible : ''}`}
+                onMouseEnter={() => setHoveredInsert(index)}
+                onMouseLeave={() => setHoveredInsert((cur) => (cur === index ? null : cur))}
+              >
+                <div className={styles.insertLine} />
+                <button
+                  type="button"
+                  className={styles.insertPlusBtn}
+                  onClick={() => addAfter(index)}
+                  title="Добавить партнёра здесь"
+                  aria-label="Добавить партнёра здесь"
+                >
+                  <Plus size={18} />
+                </button>
+              </div>
+            </Fragment>
+          );
+        })}
+      </div>
 
       <ImageCropModal
         open={!!crop}
