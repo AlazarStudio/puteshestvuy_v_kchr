@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import AppImage from '@/components/ui/AppImage'
 import { partnerInitials } from '@/lib/partnerTypes'
+import { isDarkColor, normalizeHex } from '@/lib/promoColors'
 import { formatOfferSchedule } from '@/utils/eventDate'
 import styles from './PromoMainPartner.module.css'
 
@@ -15,8 +16,14 @@ export default function PromoMainPartner({ offer }) {
   const partnerLink =
     partner.fromCatalog && partner.serviceSlug ? '/services/' + partner.serviceSlug : null
 
+  const cardColor = normalizeHex(offer.cardColor)
+  const cardClass = [
+    styles.card,
+    cardColor && isDarkColor(cardColor) ? styles.cardDark : '',
+  ].filter(Boolean).join(' ')
+
   return (
-    <section className={styles.card}>
+    <section className={cardClass} style={cardColor ? { background: cardColor } : undefined}>
       <div className={styles.logoWrap}>
         {partner.icon ? (
           <AppImage src={partner.icon} alt={partner.name || ''} className={styles.logo} />

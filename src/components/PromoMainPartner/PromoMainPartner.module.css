@@ -114,6 +114,21 @@
 
 .contacts a:hover { text-decoration: underline; }
 
+/* Свой тёмный фон карточки: текст и разделители перекрашиваются под него */
+.cardDark .name,
+.cardDark .value,
+.cardDark .offerText,
+.cardDark .howToText { color: #fff; }
+
+.cardDark .label,
+.cardDark .howToTitle { color: #d7f5ec; }
+
+.cardDark .meta { color: #cbd5e1; }
+
+.cardDark .howTo { border-color: #ffffff40; }
+
+.cardDark .contacts a { color: #d7f5ec; }
+
 @media (max-width: 1024px) {
   /* На узком экране картинка сверху на всю ширину, отступы только у текста */
   .card { grid-template-columns: 1fr; }
