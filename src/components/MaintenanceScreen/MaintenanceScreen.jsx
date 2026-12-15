@@ -3,20 +3,24 @@ import Seo from '@/components/Seo/Seo'
 import { publicHomeAPI, getImageUrl } from '@/lib/api'
 import styles from './MaintenanceScreen.module.css'
 
-const DEFAULT_PHOTO = '/mountainBG.png'
-
 // Заглушка на время техработ: сайт закрыт для всех, кроме авторизованных.
 // Включается/выключается через VITE_MAINTENANCE_MODE (см. src/lib/maintenance.js).
 export default function MaintenanceScreen() {
-  // Фон берём из настроек главной, если удалось спросить (ручка открыта и под техработами)
-  const [photo, setPhoto] = useState(DEFAULT_PHOTO)
+  // Фон берём из настроек главной (ручка открыта и под техработами).
+  // Пока настроек нет, фото не показываем — только тёмный фон страницы,
+  // чтобы не мелькала стандартная картинка вместо выбранной в админке.
+  const [photo, setPhoto] = useState(null)
 
   useEffect(() => {
     let cancelled = false
     publicHomeAPI.getBackground()
       .then(({ data }) => {
         const background = data?.backgroundImage
-        if (!cancelled && background) setPhoto(getImageUrl(background))
+        if (cancelled || !background) return
+        const url = getImageUrl(background)
+        const img = new Image()
+        img.onload = () => { if (!cancelled) setPhoto(url) }
+        img.src = url
       })
       .catch(() => {})
     return () => { cancelled = true }
@@ -30,13 +34,15 @@ export default function MaintenanceScreen() {
         description="Сайт временно недоступен: ведутся технические работы. Скоро вернёмся."
       />
       <main className={styles.page}>
-        <img
-          className={styles.photo}
-          src={photo}
-          alt=""
-          aria-hidden="true"
-          onError={() => { if (photo !== DEFAULT_PHOTO) setPhoto(DEFAULT_PHOTO) }}
-        />
+        {photo && (
+          <img
+            className={styles.photo}
+            src={photo}
+            alt=""
+            aria-hidden="true"
+            onError={() => setPhoto(null)}
+          />
+        )}
         <div className={styles.overlay} aria-hidden="true" />
 
         <div className={styles.content}>
