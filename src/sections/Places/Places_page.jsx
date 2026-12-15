@@ -88,6 +88,9 @@ export default function Places_page() {
       description: 'Создайте свой уникальный маршрут!',
       image: '/full_places_bg.jpg',
     },
+    cta: {
+      image: '',
+    },
   })
 
   const detailPlace = selectedPlace
@@ -604,6 +607,9 @@ export default function Places_page() {
               description: data.content.hero.description || 'Изучите места, с которых может начаться ваше путешествие.',
               image: data.content.hero.image || '/full_places_bg.jpg',
             },
+            cta: {
+              image: data.content?.cta?.image || '',
+            },
           })
         }
       })
@@ -614,6 +620,9 @@ export default function Places_page() {
               title: 'ИНТЕРЕСНЫЕ МЕСТА',
               description: 'Изучите места, с которых может начаться ваше путешествие.',
               image: '/full_places_bg.jpg',
+            },
+            cta: {
+              image: '',
             },
           })
         }
@@ -865,6 +874,7 @@ export default function Places_page() {
       </CenterBlock>
 
       <CtaSection
+        backgroundImage={pageContent.cta?.image ? getImageUrl(pageContent.cta.image) : undefined}
         title="Исследуйте маршруты КЧР"
         text="Горные тропы, живописные перевалы и захватывающие вершины ждут вас. Выберите маршрут — и отправляйтесь навстречу приключению!"
         primaryButtonText="Маршруты"
