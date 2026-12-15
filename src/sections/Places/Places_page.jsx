@@ -88,10 +88,11 @@ export default function Places_page() {
       description: 'Создайте свой уникальный маршрут!',
       image: '/full_places_bg.jpg',
     },
-    cta: {
-      image: '',
-    },
   })
+
+  // Фон нижнего баннера: undefined — ещё не знаем (не показываем фото),
+  // '' — стандартный фон, строка — загруженная картинка (после предзагрузки)
+  const [ctaBackground, setCtaBackground] = useState(undefined)
 
   const detailPlace = selectedPlace
   const isDetail = Boolean(detailPlace && detailPlace.slug)
@@ -607,10 +608,19 @@ export default function Places_page() {
               description: data.content.hero.description || 'Изучите места, с которых может начаться ваше путешествие.',
               image: data.content.hero.image || '/full_places_bg.jpg',
             },
-            cta: {
-              image: data.content?.cta?.image || '',
-            },
           })
+          const ctaImage = data.content?.cta?.image
+          if (ctaImage) {
+            const url = getImageUrl(ctaImage)
+            const img = new Image()
+            img.onload = () => { if (!cancelled) setCtaBackground(url) }
+            img.onerror = () => { if (!cancelled) setCtaBackground('') }
+            img.src = url
+          } else {
+            setCtaBackground('')
+          }
+        } else {
+          setCtaBackground('')
         }
       })
       .catch(() => {
@@ -621,10 +631,8 @@ export default function Places_page() {
               description: 'Изучите места, с которых может начаться ваше путешествие.',
               image: '/full_places_bg.jpg',
             },
-            cta: {
-              image: '',
-            },
           })
+          setCtaBackground('')
         }
       })
     return () => { cancelled = true }
@@ -874,7 +882,8 @@ export default function Places_page() {
       </CenterBlock>
 
       <CtaSection
-        backgroundImage={pageContent.cta?.image ? getImageUrl(pageContent.cta.image) : undefined}
+        backgroundImage={ctaBackground || undefined}
+        useDefaultBackground={ctaBackground !== undefined}
         title="Исследуйте маршруты КЧР"
         text="Горные тропы, живописные перевалы и захватывающие вершины ждут вас. Выберите маршрут — и отправляйтесь навстречу приключению!"
         primaryButtonText="Маршруты"

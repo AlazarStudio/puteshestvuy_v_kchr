@@ -10,11 +10,17 @@ export default function CtaSection({
   secondaryButtonLink = '/services',
   // Своё фоновое изображение вместо встроенного mountainBG.png
   backgroundImage = null,
+  // false — не показывать встроенный фон, пока фон из настроек ещё не известен
+  useDefaultBackground = true,
 }) {
+  let backgroundStyle
+  if (backgroundImage) backgroundStyle = { backgroundImage: `url(${backgroundImage})` }
+  else if (!useDefaultBackground) backgroundStyle = { backgroundImage: 'none' }
+
   return (
     <section
       className={styles.ctaSection}
-      style={backgroundImage ? { backgroundImage: `url(${backgroundImage})` } : undefined}
+      style={backgroundStyle}
     >
       <div className={styles.ctaOverlay} />
       <div className={styles.ctaContent}>
