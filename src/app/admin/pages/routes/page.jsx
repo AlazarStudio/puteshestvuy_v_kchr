@@ -14,6 +14,9 @@ const DEFAULT_CONTENT = {
     description: 'Наши маршруты созданы для самостоятельного прохождения. Вы можете создать свой собственный маршрут в конструкторе во вкладке "Интересные места"',
     image: '/full_roates_bg.jpg',
   },
+  cta: {
+    image: '',
+  },
 };
 
 function ensureContent(c) {
@@ -22,6 +25,9 @@ function ensureContent(c) {
       title: c?.hero?.title ?? DEFAULT_CONTENT.hero.title,
       description: c?.hero?.description ?? DEFAULT_CONTENT.hero.description,
       image: c?.hero?.image ?? DEFAULT_CONTENT.hero.image,
+    },
+    cta: {
+      image: c?.cta?.image ?? DEFAULT_CONTENT.cta.image,
     },
   };
 }
@@ -285,6 +291,38 @@ export default function AdminRoutesPage() {
               </label>
             </div>
           )}
+        </div>
+      </section>
+
+      <section className={styles.formSection}>
+        <h2 className={styles.sectionTitle}>Баннер внизу страницы</h2>
+
+        <div className={styles.formGroup}>
+          <label className={styles.formLabel}>Фон баннера «Всё для комфортного путешествия»</label>
+          <input
+            type="file"
+            accept="image/*"
+            onChange={(e) => handleFileSelect('cta.image', e)}
+            id="ctaImage"
+            style={{ display: 'none' }}
+          />
+          {hasImage('cta.image') ? (
+            <div className={`${styles.previewItem} ${styles.previewItemMain}`} style={{ width: 280, aspectRatio: '16/9', position: 'relative', overflow: 'hidden', borderRadius: 8 }}>
+              <img src={getImageSrc('cta.image')} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+              <span className={styles.previewItemBadge}>Баннер</span>
+              <div style={{ position: 'absolute', top: 8, right: 8, display: 'flex', flexDirection: 'row', gap: 6 }}>
+                <button type="button" onClick={() => document.getElementById('ctaImage')?.click()} className={styles.removeImage} style={{ position: 'relative', top: 0, right: 0 }} aria-label="Изменить" title="Изменить"><Pencil size={14} /></button>
+                <button type="button" onClick={() => clearImage('cta.image')} className={styles.removeImage} style={{ position: 'relative', top: 0, right: 0 }} aria-label="Удалить" title="Удалить"><X size={14} /></button>
+              </div>
+            </div>
+          ) : (
+            <div className={styles.imageUpload} onClick={() => document.getElementById('ctaImage')?.click()} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') document.getElementById('ctaImage')?.click(); }}>
+              <label style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'center' }}>
+                <Upload size={20} /> Загрузить изображение
+              </label>
+            </div>
+          )}
+          <p className={styles.formHint}>Если картинка не выбрана, остаётся зелёный фон баннера.</p>
         </div>
       </section>
     </div>

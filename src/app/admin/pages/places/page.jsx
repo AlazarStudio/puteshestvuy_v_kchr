@@ -321,7 +321,7 @@ export default function AdminPlacesPage() {
               </label>
             </div>
           )}
-          <p className={styles.formHint}>Если картинка не выбрана, на сайте показывается стандартный фон.</p>
+          <p className={styles.formHint}>Если картинка не выбрана, остаётся зелёный фон баннера.</p>
         </div>
       </section>
     </div>

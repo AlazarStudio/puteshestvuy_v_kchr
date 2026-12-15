@@ -14,6 +14,7 @@ import Seo from '@/components/Seo/Seo'
 import { collectionPage, itemList, breadcrumbList } from '@/lib/seo/schema'
 import { absoluteUrl } from '@/lib/seo/config'
 import { publicRoutesAPI, publicPagesAPI, getImageUrl } from '@/lib/api'
+import { useCtaBackground } from '@/lib/useCtaBackground'
 import { searchInObject, searchWithFallback } from '@/lib/searchUtils'
 
 const SCROLL_KEY = 'routes_scroll_position'
@@ -75,6 +76,10 @@ export default function Routes_page() {
       image: '/full_roates_bg.jpg',
     },
   })
+
+  // Путь фона нижнего баннера из настроек страницы: undefined — контент ещё не пришёл
+  const [ctaImage, setCtaImage] = useState(undefined)
+  const ctaBackground = useCtaBackground(ctaImage)
 
   // Текущая страница — только из URL (это и решает рефреш)
   const currentPage = useMemo(() => {
@@ -579,6 +584,9 @@ export default function Routes_page() {
               image: data.content.hero.image || '/full_roates_bg.jpg',
             },
           })
+          setCtaImage(data.content?.cta?.image || '')
+        } else if (!cancelled) {
+          setCtaImage('')
         }
       })
       .catch(() => {
@@ -591,6 +599,7 @@ export default function Routes_page() {
               image: '/full_roates_bg.jpg',
             },
           })
+          setCtaImage('')
         }
       })
     return () => {
@@ -828,6 +837,7 @@ export default function Routes_page() {
       </CenterBlock>
 
       <CtaSection
+        backgroundImage={ctaBackground || undefined}
         title="Всё для комфортного путешествия"
         text="Гиды, гостиницы, прокат и трансфер — найдите нужные услуги и планируйте поездку без лишних хлопот."
         primaryButtonText="Услуги и сервисы"

@@ -14,6 +14,7 @@ import Seo from '@/components/Seo/Seo'
 import { collectionPage, itemList, breadcrumbList } from '@/lib/seo/schema'
 import { absoluteUrl } from '@/lib/seo/config'
 import { publicServicesAPI, publicPagesAPI, getImageUrl } from '@/lib/api'
+import { useCtaBackground } from '@/lib/useCtaBackground'
 import { searchInObject, searchWithFallback } from '@/lib/searchUtils'
 
 const SCROLL_KEY = 'services_scroll_position'
@@ -181,6 +182,10 @@ export default function Services_page() {
       image: '/full_roates_bg.jpg',
     },
   })
+
+  // Путь фона нижнего баннера из настроек страницы: undefined — контент ещё не пришёл
+  const [ctaImage, setCtaImage] = useState(undefined)
+  const ctaBackground = useCtaBackground(ctaImage)
 
   // currentPage — только из URL (чтобы рефреш сохранял страницу)
   const currentPage = useMemo(() => {
@@ -540,6 +545,9 @@ export default function Services_page() {
               image: data.content.hero.image || '/full_roates_bg.jpg',
             },
           })
+          setCtaImage(data.content?.cta?.image || '')
+        } else if (!cancelled) {
+          setCtaImage('')
         }
       })
       .catch(() => {
@@ -552,6 +560,7 @@ export default function Services_page() {
               image: '/full_roates_bg.jpg',
             },
           })
+          setCtaImage('')
         }
       })
     return () => {
@@ -775,6 +784,7 @@ export default function Services_page() {
       </CenterBlock>
 
       <CtaSection
+        backgroundImage={ctaBackground || undefined}
         title="Будьте в курсе событий"
         text="Актуальные новости туризма, анонсы событий и интересные статьи о Карачаево-Черкесии — всё самое важное здесь."
         primaryButtonText="Новости и статьи"
