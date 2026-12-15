@@ -17,6 +17,7 @@ import Seo from '@/components/Seo/Seo'
 import { collectionPage, itemList, breadcrumbList, touristAttraction } from '@/lib/seo/schema'
 import { absoluteUrl, truncate } from '@/lib/seo/config'
 import { publicPlacesAPI, publicPagesAPI, getImageUrl } from '@/lib/api'
+import { useCtaBackground } from '@/lib/useCtaBackground'
 import { stripHtml } from '@/lib/utils'
 import { searchInObject, searchWithFallback } from '@/lib/searchUtils'
 import { formatReviews } from '@/utils/rating'
@@ -90,9 +91,9 @@ export default function Places_page() {
     },
   })
 
-  // Фон нижнего баннера: undefined — ещё не знаем (не показываем фото),
-  // '' — стандартный фон, строка — загруженная картинка (после предзагрузки)
-  const [ctaBackground, setCtaBackground] = useState(undefined)
+  // Путь фона нижнего баннера из настроек страницы: undefined — контент ещё не пришёл
+  const [ctaImage, setCtaImage] = useState(undefined)
+  const ctaBackground = useCtaBackground(ctaImage)
 
   const detailPlace = selectedPlace
   const isDetail = Boolean(detailPlace && detailPlace.slug)
@@ -609,18 +610,9 @@ export default function Places_page() {
               image: data.content.hero.image || '/full_places_bg.jpg',
             },
           })
-          const ctaImage = data.content?.cta?.image
-          if (ctaImage) {
-            const url = getImageUrl(ctaImage)
-            const img = new Image()
-            img.onload = () => { if (!cancelled) setCtaBackground(url) }
-            img.onerror = () => { if (!cancelled) setCtaBackground('') }
-            img.src = url
-          } else {
-            setCtaBackground('')
-          }
+          setCtaImage(data.content?.cta?.image || '')
         } else {
-          setCtaBackground('')
+          setCtaImage('')
         }
       })
       .catch(() => {
@@ -632,7 +624,7 @@ export default function Places_page() {
               image: '/full_places_bg.jpg',
             },
           })
-          setCtaBackground('')
+          setCtaImage('')
         }
       })
     return () => { cancelled = true }
@@ -883,7 +875,6 @@ export default function Places_page() {
 
       <CtaSection
         backgroundImage={ctaBackground || undefined}
-        useDefaultBackground={ctaBackground !== undefined}
         title="Исследуйте маршруты КЧР"
         text="Горные тропы, живописные перевалы и захватывающие вершины ждут вас. Выберите маршрут — и отправляйтесь навстречу приключению!"
         primaryButtonText="Маршруты"
