@@ -201,45 +201,18 @@ export default function Main_page() {
             <CenterBlock>
               <section style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(2, 1fr)',
+                gridTemplateColumns: '1fr',
                 gap: 20,
                 width: '100%',
                 gridAutoRows: 'auto',
                 alignItems: 'stretch',
-              }} 
+              }}
               className={styles.mainBanner}>
                 {activeBanners.map((banner, index) => {
                   const isExternal = banner.link && (banner.link.startsWith('http://') || banner.link.startsWith('https://'));
                   const btn1Link = banner.button1Link || banner.link;
                   const isBtn1External = btn1Link && (btn1Link.startsWith('http://') || btn1Link.startsWith('https://'));
-                  // Логика размещения:
-                  // - 1 баннер: на всю ширину
-                  // - 2 баннера: оба рядом (каждый по 50%)
-                  // - 3 баннера: первые два рядом, третий на всю ширину
-                  // - 4 баннера: первые два рядом, третий и четвертый рядом
-                  // Паттерн: пары баннеров рядом, если нечетное количество - последний на всю ширину
-                  const totalBanners = activeBanners.length;
-                  let isFullWidth = false;
-
-                  if (totalBanners === 1) {
-                    // Один баннер - на всю ширину
-                    isFullWidth = true;
-                  } else {
-                    // Определяем, в какой паре находится баннер
-                    const pairIndex = Math.floor(index / 2);
-                    const positionInPair = index % 2;
-                    const isLastBanner = index === totalBanners - 1;
-                    const isOddTotal = totalBanners % 2 === 1;
-
-                    if (isLastBanner && isOddTotal) {
-                      // Последний баннер при нечетном количестве - на всю ширину
-                      isFullWidth = true;
-                    } else {
-                      // Все остальные - рядом (по 50%)
-                      isFullWidth = false;
-                    }
-                  }
-
+                  // Каждый баннер — на всю ширину, друг под другом, единая высота 2:1
                   const bannerStyle = {
                     display: 'block',
                     borderRadius: '20px',
@@ -247,9 +220,8 @@ export default function Main_page() {
                     textDecoration: 'none',
                     transition: 'transform 0.2s',
                     cursor: 'pointer',
-                    gridColumn: isFullWidth ? '1 / -1' : 'auto',
                     width: '100%',
-                    height: isFullWidth ? 'fit-content' : '300px', // Фиксированная высота для ParallaxImage
+                    aspectRatio: '2 / 1',
                   };
 
                   const hasButton = !!banner.buttonText;
